@@ -1,7 +1,6 @@
 import { memo, useMemo, useRef } from 'react';
 
-import { motion } from 'framer-motion';
-
+import randomCompStyles from '../styles/randomComp.module.css';
 import { LetterBtnProps } from '../types';
 import { pickIconPosition } from '../utils/pickRandomPosition';
 import CircleIcon from './shapes/Circle';
@@ -46,27 +45,19 @@ const RandomComp = memo(
 
     const { x, y } = positionRef.current;
 
-    // ✅ 랜덤 duration 값 useRef로 생성
+    // 랜덤 duration 값 useRef로 생성
     const randomDuration = useRef(Math.random() * 4 + 8).current;
+    const randomDelay = useRef(Math.random() * -randomDuration).current;
 
     return (
-      <motion.div
-        className="absolute translate-x-[-50%] translate-y-[-50%]"
+      <div
+        className={`${randomCompStyles.float} absolute translate-x-[-50%] translate-y-[-50%]`}
         style={{
           top: y,
           left: x,
           willChange: 'transform',
-        }}
-        animate={{
-          x: [0, 5, 0, -5, 0],
-          y: [0, -10, 0, 10, 0],
-          rotate: [0, 2, 0, -2, 0],
-        }}
-        transition={{
-          duration: randomDuration,
-          ease: 'easeInOut',
-          repeat: Infinity,
-          repeatType: 'mirror',
+          animationDuration: `${randomDuration}s`,
+          animationDelay: `${randomDelay}s`,
         }}
       >
         <button
@@ -81,7 +72,7 @@ const RandomComp = memo(
             height={sizeRef.current ?? baseSize}
           />
         </button>
-      </motion.div>
+      </div>
     );
   },
 );

@@ -1,0 +1,35 @@
+.float {
+  animation-name: random-comp-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+@keyframes random-comp-float {
+  0% {
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  25% {
+    transform: translate(-50%, -50%) translate3d(5px, -10px, 0) rotate(2deg);
+  }
+
+  50% {
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  75% {
+    transform: translate(-50%, -50%) translate3d(-5px, 10px, 0) rotate(-2deg);
+  }
+
+  100% {
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float {
+    animation: none;
+    transform: translate(-50%, -50%);
+  }
+}
