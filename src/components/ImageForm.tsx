@@ -14,8 +14,9 @@ const ImageForm = ({ image, setImage }: ImageFormProps) => {
     if (file) {
       try {
         const compressedFile = await imageCompression(file, {
-          maxSizeMB: 1,
-          maxWidthOrHeight: 400,
+          maxSizeMB: 0.5,
+          maxWidthOrHeight: 320,
+          useWebWorker: true,
         });
         setImage(compressedFile);
       } catch (error) {

@@ -72,7 +72,7 @@ const TextForm = ({
         className="mt-4 px-12 py-3 bg-pink text-white rounded-3xl w-fit m-auto cursor-pointer transition-transform ease-in-out hover:scale-110 focus:scale-90"
         disabled={isSubmitting}
       >
-        편지 보내기
+        {isSubmitting ? '전송 중...' : '편지 보내기'}
       </button>
     </form>
   );
