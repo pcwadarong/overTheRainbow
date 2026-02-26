@@ -16,7 +16,9 @@ const RandomComp = memo(
     y,
     size,
     gradient,
+    imageURL,
     onClick,
+    onPrefetchImage,
     isInteractionEnabled = true,
   }: LetterBtnProps) => {
     // IconComponent는 첫 렌더링 시 한 번만 선택되도록 설정
@@ -27,6 +29,9 @@ const RandomComp = memo(
     // 랜덤 duration 값 useRef로 생성
     const randomDuration = useRef(Math.random() * 4 + 8).current;
     const randomDelay = useRef(Math.random() * -randomDuration).current;
+    const handlePrefetch = () => {
+      onPrefetchImage?.(imageURL);
+    };
 
     return (
       <div
@@ -42,8 +47,12 @@ const RandomComp = memo(
       >
         <button
           type="button"
+          onMouseEnter={handlePrefetch}
+          onFocus={handlePrefetch}
+          onTouchStart={handlePrefetch}
           onClick={() => {
             if (!isInteractionEnabled) return;
+            handlePrefetch();
             onClick(id);
           }}
           disabled={!isInteractionEnabled}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { LetterProps, PositionProps } from '../types';
 import { pickIconPosition } from '../utils/pickRandomPosition';
@@ -25,6 +25,7 @@ const Letters: React.FC<LettersProps> = ({
   const [baseSize, setBaseSize] = useState(
     windowWidth < 540 ? 150 : windowWidth < 1024 ? 200 : 300,
   );
+  const prefetchedImageURLs = useRef(new Set<string>());
 
   //debouncing - windowWidth, baseSize
   useEffect(() => {
@@ -57,10 +58,20 @@ const Letters: React.FC<LettersProps> = ({
   }, [baseSize]);
 
   const yLimit = useMemo(() => windowHeight, [windowHeight]);
+  const prefetchImage = useCallback((imageURL?: string | null) => {
+    if (!imageURL) return;
+    if (prefetchedImageURLs.current.has(imageURL)) return;
+
+    const image = new Image();
+    image.src = imageURL;
+    prefetchedImageURLs.current.add(imageURL);
+  }, []);
+
   const coloredData = useMemo(
     () =>
       data.map((letter) => ({
         id: letter.id,
+        imageURL: letter.imageURL,
         color:
           GradientColors[Math.floor(Math.random() * GradientColors.length)],
       })),
@@ -69,7 +80,7 @@ const Letters: React.FC<LettersProps> = ({
 
   const iconLayouts = useMemo(() => {
     const positions: PositionProps[] = [];
-    return coloredData.map(({ id, color }) => {
+    return coloredData.map(({ id, color, imageURL }) => {
       const { x, y, size } = pickIconPosition(
         baseSize,
         xLimit,
@@ -82,13 +93,14 @@ const Letters: React.FC<LettersProps> = ({
         x,
         y,
         size: size ?? baseSize,
+        imageURL,
       };
     });
   }, [baseSize, coloredData, xLimit, yLimit]);
 
   return (
     <div className="absolute inset-0 z-20 overflow-hidden">
-      {iconLayouts.map(({ id, color, x, y, size }) => (
+      {iconLayouts.map(({ id, color, x, y, size, imageURL }) => (
         <RandomComp
           key={`${id}-${baseSize}-${x.toFixed(0)}-${y.toFixed(0)}`}
           id={id}
@@ -96,7 +108,9 @@ const Letters: React.FC<LettersProps> = ({
           y={y}
           size={size}
           gradient={color}
+          imageURL={imageURL}
           onClick={onClick}
+          onPrefetchImage={prefetchImage}
           isInteractionEnabled={isInteractionEnabled}
         />
       ))}

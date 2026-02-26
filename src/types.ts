@@ -19,7 +19,9 @@ export interface LetterBtnProps {
   y: number;
   size: number;
   gradient: GradientProps;
+  imageURL?: string | null;
   onClick: (id: string) => void;
+  onPrefetchImage?: (imageURL?: string | null) => void;
   isInteractionEnabled?: boolean;
 }
 
