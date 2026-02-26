@@ -58,8 +58,12 @@ const App = () => {
       <Navigation onOpen={() => toggleModal(null)} />
       <div className="noise-overlay"></div>
       <Sparkles />
-      <Letters data={data} onClick={(id) => toggleModal(id)} />
-      <AuroraBackground />
+      <Letters
+        data={data}
+        onClick={(id) => toggleModal(id)}
+        isInteractionEnabled={!isOpened}
+      />
+      <AuroraBackground isInteractionEnabled={!isOpened} />
 
       {isOpened && (
         <ModalShell

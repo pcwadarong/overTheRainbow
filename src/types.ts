@@ -20,6 +20,7 @@ export interface LetterBtnProps {
   size: number;
   gradient: GradientProps;
   onClick: (id: string) => void;
+  isInteractionEnabled?: boolean;
 }
 
 export interface LetterProps {

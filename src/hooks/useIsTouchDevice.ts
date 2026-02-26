@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const useIsMobile = () => {
+const useIsTouchDevice = () => {
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -23,4 +23,4 @@ const useIsMobile = () => {
   return isMobile;
 };
 
-export default useIsMobile;
+export default useIsTouchDevice;

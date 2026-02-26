@@ -8,9 +8,14 @@ import RandomComp from './RandomComp';
 interface LettersProps {
   data: LetterProps[];
   onClick: (letter: string) => void;
+  isInteractionEnabled: boolean;
 }
 
-const Letters: React.FC<LettersProps> = ({ data, onClick }) => {
+const Letters: React.FC<LettersProps> = ({
+  data,
+  onClick,
+  isInteractionEnabled,
+}) => {
   const [windowWidth, setWindowWidth] = useState(
     typeof window !== 'undefined' ? window.innerWidth : 1920,
   );
@@ -92,6 +97,7 @@ const Letters: React.FC<LettersProps> = ({ data, onClick }) => {
           size={size}
           gradient={color}
           onClick={onClick}
+          isInteractionEnabled={isInteractionEnabled}
         />
       ))}
     </div>

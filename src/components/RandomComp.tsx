@@ -10,7 +10,15 @@ import StarIcon from './shapes/Star';
 const ICON_COMPONENTS = [CircleIcon, HeartIcon, StarIcon, CloudIcon] as const;
 
 const RandomComp = memo(
-  ({ id, x, y, size, gradient, onClick }: LetterBtnProps) => {
+  ({
+    id,
+    x,
+    y,
+    size,
+    gradient,
+    onClick,
+    isInteractionEnabled = true,
+  }: LetterBtnProps) => {
     // IconComponent는 첫 렌더링 시 한 번만 선택되도록 설정
     const IconComponent = useMemo(() => {
       return ICON_COMPONENTS[Math.floor(Math.random() * 4)];
@@ -29,11 +37,16 @@ const RandomComp = memo(
           willChange: 'transform',
           animationDuration: `${randomDuration}s`,
           animationDelay: `${randomDelay}s`,
+          animationPlayState: isInteractionEnabled ? 'running' : 'paused',
         }}
       >
         <button
           type="button"
-          onClick={() => onClick(id)}
+          onClick={() => {
+            if (!isInteractionEnabled) return;
+            onClick(id);
+          }}
+          disabled={!isInteractionEnabled}
           aria-label={`Letter Button ${id}`}
           className="transition-transform duration-300 ease-in-out hover:scale-110 active:scale-90 focus:scale-90 flex justify-center items-center"
         >
