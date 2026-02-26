@@ -47,7 +47,6 @@ const RAW_RUNTIME_STATE =
           ["eslint-plugin-react-hooks", "virtual:3c5652cbd681626f11ced4291585871eab795be7acc78f42f0e224e6531505f7b8e8ed13dc488617a28e0053a1a4e4d0acaca0da9149bef71b4cd5dba9677e1a#npm:5.2.0"],\
           ["eslint-plugin-react-refresh", "virtual:3c5652cbd681626f11ced4291585871eab795be7acc78f42f0e224e6531505f7b8e8ed13dc488617a28e0053a1a4e4d0acaca0da9149bef71b4cd5dba9677e1a#npm:0.4.20"],\
           ["firebase", "npm:11.6.1"],\
-          ["framer-motion", "virtual:3c5652cbd681626f11ced4291585871eab795be7acc78f42f0e224e6531505f7b8e8ed13dc488617a28e0053a1a4e4d0acaca0da9149bef71b4cd5dba9677e1a#npm:11.18.2"],\
           ["globals", "npm:15.15.0"],\
           ["postcss", "npm:8.5.3"],\
           ["prettier", "npm:3.5.3"],\
@@ -5604,39 +5603,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["framer-motion", [\
-      ["npm:11.18.2", {\
-        "packageLocation": "../../.yarn/berry/cache/framer-motion-npm-11.18.2-badab02ede-10c0.zip/node_modules/framer-motion/",\
-        "packageDependencies": [\
-          ["framer-motion", "npm:11.18.2"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:3c5652cbd681626f11ced4291585871eab795be7acc78f42f0e224e6531505f7b8e8ed13dc488617a28e0053a1a4e4d0acaca0da9149bef71b4cd5dba9677e1a#npm:11.18.2", {\
-        "packageLocation": "./.yarn/__virtual__/framer-motion-virtual-afee89ba66/3/.yarn/berry/cache/framer-motion-npm-11.18.2-badab02ede-10c0.zip/node_modules/framer-motion/",\
-        "packageDependencies": [\
-          ["framer-motion", "virtual:3c5652cbd681626f11ced4291585871eab795be7acc78f42f0e224e6531505f7b8e8ed13dc488617a28e0053a1a4e4d0acaca0da9149bef71b4cd5dba9677e1a#npm:11.18.2"],\
-          ["@emotion/is-prop-valid", null],\
-          ["@types/emotion__is-prop-valid", null],\
-          ["@types/react", "npm:18.3.20"],\
-          ["@types/react-dom", "virtual:3c5652cbd681626f11ced4291585871eab795be7acc78f42f0e224e6531505f7b8e8ed13dc488617a28e0053a1a4e4d0acaca0da9149bef71b4cd5dba9677e1a#npm:18.3.6"],\
-          ["motion-dom", "npm:11.18.1"],\
-          ["motion-utils", "npm:11.18.1"],\
-          ["react", "npm:18.3.1"],\
-          ["react-dom", "virtual:3c5652cbd681626f11ced4291585871eab795be7acc78f42f0e224e6531505f7b8e8ed13dc488617a28e0053a1a4e4d0acaca0da9149bef71b4cd5dba9677e1a#npm:18.3.1"],\
-          ["tslib", "npm:2.8.1"]\
-        ],\
-        "packagePeers": [\
-          "@emotion/is-prop-valid",\
-          "@types/emotion__is-prop-valid",\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["fs-extra", [\
       ["npm:11.1.0", {\
         "packageLocation": "../../.yarn/berry/cache/fs-extra-npm-11.1.0-2cd157426f-10c0.zip/node_modules/fs-extra/",\
@@ -7194,25 +7160,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["motion-dom", [\
-      ["npm:11.18.1", {\
-        "packageLocation": "../../.yarn/berry/cache/motion-dom-npm-11.18.1-328a240ed0-10c0.zip/node_modules/motion-dom/",\
-        "packageDependencies": [\
-          ["motion-dom", "npm:11.18.1"],\
-          ["motion-utils", "npm:11.18.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["motion-utils", [\
-      ["npm:11.18.1", {\
-        "packageLocation": "../../.yarn/berry/cache/motion-utils-npm-11.18.1-2341a6fcf2-10c0.zip/node_modules/motion-utils/",\
-        "packageDependencies": [\
-          ["motion-utils", "npm:11.18.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["mri", [\
       ["npm:1.2.0", {\
         "packageLocation": "../../.yarn/berry/cache/mri-npm-1.2.0-8ecee0357d-10c0.zip/node_modules/mri/",\
@@ -7605,7 +7552,6 @@ const RAW_RUNTIME_STATE =
           ["eslint-plugin-react-hooks", "virtual:3c5652cbd681626f11ced4291585871eab795be7acc78f42f0e224e6531505f7b8e8ed13dc488617a28e0053a1a4e4d0acaca0da9149bef71b4cd5dba9677e1a#npm:5.2.0"],\
           ["eslint-plugin-react-refresh", "virtual:3c5652cbd681626f11ced4291585871eab795be7acc78f42f0e224e6531505f7b8e8ed13dc488617a28e0053a1a4e4d0acaca0da9149bef71b4cd5dba9677e1a#npm:0.4.20"],\
           ["firebase", "npm:11.6.1"],\
-          ["framer-motion", "virtual:3c5652cbd681626f11ced4291585871eab795be7acc78f42f0e224e6531505f7b8e8ed13dc488617a28e0053a1a4e4d0acaca0da9149bef71b4cd5dba9677e1a#npm:11.18.2"],\
           ["globals", "npm:15.15.0"],\
           ["postcss", "npm:8.5.3"],\
           ["prettier", "npm:3.5.3"],\
