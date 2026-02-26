@@ -15,12 +15,11 @@ export interface ShapeProps {
 
 export interface LetterBtnProps {
   id: string;
-  baseSize: number;
-  xLimit: number;
-  yLimit: number;
+  x: number;
+  y: number;
+  size: number;
   gradient: GradientProps;
   onClick: (id: string) => void;
-  positions: PositionProps[];
 }
 
 export interface LetterProps {

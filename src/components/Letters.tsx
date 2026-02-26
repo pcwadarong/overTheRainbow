@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-import { GradientProps, LetterProps, PositionProps } from '../types';
+import { LetterProps, PositionProps } from '../types';
+import { pickIconPosition } from '../utils/pickRandomPosition';
 import { GradientColors } from './../constants/gradientColors';
 import RandomComp from './RandomComp';
 
@@ -19,9 +20,6 @@ const Letters: React.FC<LettersProps> = ({ data, onClick }) => {
   const [baseSize, setBaseSize] = useState(
     windowWidth < 540 ? 150 : windowWidth < 1024 ? 200 : 300,
   );
-  const [coloredData, setColoredData] = useState<
-    { id: string; color: GradientProps }[]
-  >([]);
 
   //debouncing - windowWidth, baseSize
   useEffect(() => {
@@ -54,33 +52,46 @@ const Letters: React.FC<LettersProps> = ({ data, onClick }) => {
   }, [baseSize]);
 
   const yLimit = useMemo(() => windowHeight, [windowHeight]);
-
-  // 전체 아이콘의 위치를 모아둔 배열
-  const positions = useRef<PositionProps[]>([]);
-
-  // mapping - data, gradient
-  useEffect(() => {
-    setColoredData(
+  const coloredData = useMemo(
+    () =>
       data.map((letter) => ({
         id: letter.id,
         color:
           GradientColors[Math.floor(Math.random() * GradientColors.length)],
       })),
-    );
-  }, [data]);
+    [data],
+  );
+
+  const iconLayouts = useMemo(() => {
+    const positions: PositionProps[] = [];
+    return coloredData.map(({ id, color }) => {
+      const { x, y, size } = pickIconPosition(
+        baseSize,
+        xLimit,
+        yLimit,
+        positions,
+      );
+      return {
+        id,
+        color,
+        x,
+        y,
+        size: size ?? baseSize,
+      };
+    });
+  }, [baseSize, coloredData, xLimit, yLimit]);
 
   return (
     <div className="absolute inset-0 z-20 overflow-hidden">
-      {coloredData.map(({ id, color }) => (
+      {iconLayouts.map(({ id, color, x, y, size }) => (
         <RandomComp
-          key={`${id}-${baseSize}`}
+          key={`${id}-${baseSize}-${x.toFixed(0)}-${y.toFixed(0)}`}
           id={id}
-          baseSize={baseSize}
-          xLimit={xLimit}
-          yLimit={yLimit}
+          x={x}
+          y={y}
+          size={size}
           gradient={color}
           onClick={onClick}
-          positions={positions.current}
         />
       ))}
     </div>
