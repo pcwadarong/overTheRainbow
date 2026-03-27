@@ -1,4 +1,4 @@
-import { RefObject, useEffect } from 'react';
+import { RefObject, useEffect, useRef } from 'react';
 
 import useIsTouchDevice from './useIsTouchDevice';
 import { AURORA_PHYSICS } from '../constants/aurora.config';
@@ -77,6 +77,7 @@ const calculateCenterWeight = (x: number, y: number) => {
 /**
  * 오로라 레이어의 물리 업데이트 루프를 실행합니다.
  * 디자인 의도: 레이어별 위상차 + 관성 + 거리 기반 왜곡으로 "물결" 같은 메쉬 움직임을 만듭니다.
+ * isInteractionEnabled는 ref를 통해 동기화되어 모달 토글 시 rAF 루프를 재시작하지 않습니다.
  */
 export const useAuroraPhysics = ({
   canvasRef,
@@ -86,6 +87,12 @@ export const useAuroraPhysics = ({
   isInteractionEnabled,
 }: UseAuroraPhysicsParams) => {
   const isTouchDevice = useIsTouchDevice();
+
+  // ref로 동기화해 메인 useEffect deps에서 제외 — 값이 바뀌어도 rAF 루프가 재시작되지 않습니다.
+  const isInteractionEnabledRef = useRef(isInteractionEnabled);
+  useEffect(() => {
+    isInteractionEnabledRef.current = isInteractionEnabled;
+  }, [isInteractionEnabled]);
 
   useEffect(() => {
     if (isTouchDevice) {
@@ -120,7 +127,7 @@ export const useAuroraPhysics = ({
      * 디자인 의도: 즉각적인 동작은 target에 저장하고 실제 렌더는 RAF에서 관성 보간합니다.
      */
     const onPointerMove = (event: PointerEvent) => {
-      if (!isInteractionEnabled) return;
+      if (!isInteractionEnabledRef.current) return;
       if (event.pointerType && event.pointerType !== 'mouse') return;
 
       const now = performance.now();
@@ -162,7 +169,7 @@ export const useAuroraPhysics = ({
       prevFrameTime = timestamp;
       const dtFactor = Math.min(rawDt, 50) / 16.667;
 
-      if (!isInteractionEnabled) {
+      if (!isInteractionEnabledRef.current) {
         target.x = 0;
         target.y = 0;
         target.speed = 0;
@@ -294,7 +301,6 @@ export const useAuroraPhysics = ({
   }, [
     canvasRef,
     displacementRef,
-    isInteractionEnabled,
     isTouchDevice,
     layerWrapRefs,
     layers,
