@@ -31,21 +31,19 @@ const motionClassMap: Record<AuroraMotionPattern, string> = {
 // Filter는 오로라 질감(Displacement/Blur/Saturate)을 담당하는 순수 프레젠테이션 컴포넌트입니다.
 // baseFrequency는 <animate> 대신 JS(useAuroraPhysics)가 직접 갱신해 마우스 반응을 반영합니다.
 // 레이어별 개별 filter를 렌더링해 per-layer displacement scale 제어를 가능하게 합니다.
+// SVG filter는 스코프가 독립적이므로 turbulenceRefs 배열로 각 feTurbulence를 개별 갱신합니다.
 const AuroraFilter = memo(
   ({
     filterIds,
     displacementRefs,
-    turbulenceRef,
+    turbulenceRefs,
   }: {
     filterIds: string[];
     displacementRefs: React.MutableRefObject<Array<SVGFEDisplacementMapElement | null>>;
-    turbulenceRef: React.MutableRefObject<SVGFETurbulenceElement | null>;
+    turbulenceRefs: React.MutableRefObject<Array<SVGFETurbulenceElement | null>>;
   }) => (
     <svg className={styles.filterDefs} aria-hidden="true" focusable="false">
       <defs>
-        {/* 첫 번째 레이어의 filter에만 turbulenceRef를 연결합니다. feTurbulence 노이즈 맵은
-            모든 레이어가 공유하는 단일 패턴이며, turbulenceRef로 baseFrequency를 갱신하면
-            전체 노이즈 맵이 동시에 바뀝니다. feDisplacementMap만 레이어별로 분리됩니다. */}
         {filterIds.map((id, index) => (
           <filter
             key={id}
@@ -57,7 +55,9 @@ const AuroraFilter = memo(
             colorInterpolationFilters="sRGB"
           >
             <feTurbulence
-              ref={index === 0 ? turbulenceRef : undefined}
+              ref={(el) => {
+                turbulenceRefs.current[index] = el;
+              }}
               type="fractalNoise"
               baseFrequency="0.009 0.016"
               numOctaves="3"
@@ -120,7 +120,7 @@ const AuroraBackground = ({
   const canvasRef = useRef<HTMLElement | null>(null);
   const layerWrapRefs = useRef<Array<HTMLDivElement | null>>([]);
   const displacementRefs = useRef<Array<SVGFEDisplacementMapElement | null>>([]);
-  const turbulenceRef = useRef<SVGFETurbulenceElement | null>(null);
+  const turbulenceRefs = useRef<Array<SVGFETurbulenceElement | null>>([]);
 
   const palette = AURORA_PALETTES;
 
@@ -169,7 +169,7 @@ const AuroraBackground = ({
     canvasRef,
     layerWrapRefs,
     displacementRefs,
-    turbulenceRef,
+    turbulenceRefs,
     layers,
     isInteractionEnabled,
   });
@@ -185,7 +185,7 @@ const AuroraBackground = ({
       <AuroraFilter
         filterIds={layers.map((l) => l.filterId)}
         displacementRefs={displacementRefs}
-        turbulenceRef={turbulenceRef}
+        turbulenceRefs={turbulenceRefs}
       />
 
       {layers.map((layer, index) => (
