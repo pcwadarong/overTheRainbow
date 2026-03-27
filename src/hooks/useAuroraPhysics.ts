@@ -106,10 +106,12 @@ export const useAuroraPhysics = ({
     /**
      * 커서가 뷰포트에 진입하면 반응 증폭 상태를 켭니다.
      * 디자인 의도: hover 구간에서 오로라의 존재감을 명확히 올립니다.
+     * lastTimestamp를 진입 시점으로 리셋해, 장시간 정지 후 첫 이동의 deltaMs 누적을 방지합니다.
      */
     const onPointerEnter = (event: PointerEvent) => {
       if (event.pointerType && event.pointerType !== 'mouse') return;
       hoverActive = true;
+      lastTimestamp = performance.now();
     };
 
     /**
