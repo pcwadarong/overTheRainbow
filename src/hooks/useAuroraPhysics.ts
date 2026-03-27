@@ -1,4 +1,4 @@
-import { RefObject, useEffect, useRef } from 'react';
+import { RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 
 import useIsTouchDevice from './useIsTouchDevice';
 import { AURORA_PHYSICS } from '../constants/aurora.config';
@@ -92,7 +92,7 @@ export const useAuroraPhysics = ({
 
   // ref로 동기화해 메인 useEffect deps에서 제외 — 값이 바뀌어도 rAF 루프가 재시작되지 않습니다.
   const isInteractionEnabledRef = useRef(isInteractionEnabled);
-  useEffect(() => {
+  useLayoutEffect(() => {
     isInteractionEnabledRef.current = isInteractionEnabled;
   }, [isInteractionEnabled]);
 
@@ -177,12 +177,15 @@ export const useAuroraPhysics = ({
         target.speed = 0;
         target.acceleration = 0;
         hoverActive = false;
+        lastTimestamp = timestamp;
       }
 
       current.x += (target.x - current.x) * AURORA_PHYSICS.stiffness * dtFactor;
       current.y += (target.y - current.y) * AURORA_PHYSICS.stiffness * dtFactor;
       current.speed +=
-        (target.speed - current.speed) * (1 - AURORA_PHYSICS.damping) * dtFactor;
+        (target.speed - current.speed) *
+        (1 - AURORA_PHYSICS.damping) *
+        dtFactor;
       current.acceleration +=
         (target.acceleration - current.acceleration) *
         (1 - AURORA_PHYSICS.damping) *
