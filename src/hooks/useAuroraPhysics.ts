@@ -270,7 +270,7 @@ export const useAuroraPhysics = ({
             AURORA_PHYSICS.maxDisplacementScale,
           );
 
-          displacementRefs.current[index]?.setAttribute(
+          displacementRefs.current?.[index]?.setAttribute(
             'scale',
             perLayerScale.toFixed(2),
           );
@@ -290,7 +290,7 @@ export const useAuroraPhysics = ({
             0.008,
             0.030,
           );
-          turbulenceRefs.current[index]?.setAttribute(
+          turbulenceRefs.current?.[index]?.setAttribute(
             'baseFrequency',
             `${freqX.toFixed(4)} ${freqY.toFixed(4)}`,
           );
@@ -332,7 +332,7 @@ export const useAuroraPhysics = ({
     };
   }, [
     canvasRef,
-    displacementRef,
+    displacementRefs,
     isTouchDevice,
     layerWrapRefs,
     layers,
