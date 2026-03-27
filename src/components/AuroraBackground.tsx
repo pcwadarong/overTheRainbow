@@ -28,11 +28,14 @@ const motionClassMap: Record<AuroraMotionPattern, string> = {
 };
 
 // Filter는 오로라 질감(Displacement/Blur/Saturate)을 담당하는 순수 프레젠테이션 컴포넌트입니다.
+// baseFrequency는 <animate> 대신 JS(useAuroraPhysics)가 직접 갱신해 마우스 반응을 반영합니다.
 const AuroraFilter = memo(
   ({
     displacementRef,
+    turbulenceRef,
   }: {
     displacementRef: React.MutableRefObject<SVGFEDisplacementMapElement | null>;
+    turbulenceRef: React.MutableRefObject<SVGFETurbulenceElement | null>;
   }) => (
     <svg className={styles.filterDefs} aria-hidden="true" focusable="false">
       <defs>
@@ -45,19 +48,13 @@ const AuroraFilter = memo(
           colorInterpolationFilters="sRGB"
         >
           <feTurbulence
+            ref={turbulenceRef}
             type="fractalNoise"
             baseFrequency="0.009 0.016"
             numOctaves="3"
             seed="17"
             result="auroraNoise"
-          >
-            <animate
-              attributeName="baseFrequency"
-              dur="32s"
-              values="0.009 0.016;0.013 0.02;0.007 0.015;0.009 0.016"
-              repeatCount="indefinite"
-            />
-          </feTurbulence>
+          />
           <feDisplacementMap
             ref={displacementRef}
             in="SourceGraphic"
@@ -111,6 +108,7 @@ const AuroraBackground = ({
   const canvasRef = useRef<HTMLElement | null>(null);
   const layerWrapRefs = useRef<Array<HTMLDivElement | null>>([]);
   const displacementRef = useRef<SVGFEDisplacementMapElement | null>(null);
+  const turbulenceRef = useRef<SVGFETurbulenceElement | null>(null);
 
   const palette = AURORA_PALETTES;
 
@@ -153,6 +151,7 @@ const AuroraBackground = ({
     canvasRef,
     layerWrapRefs,
     displacementRef,
+    turbulenceRef,
     layers,
     isInteractionEnabled,
   });
@@ -165,7 +164,7 @@ const AuroraBackground = ({
       role="img"
       aria-label="Animated aurora background"
     >
-      <AuroraFilter displacementRef={displacementRef} />
+      <AuroraFilter displacementRef={displacementRef} turbulenceRef={turbulenceRef} />
 
       {layers.map((layer, index) => (
         <AuroraLayer

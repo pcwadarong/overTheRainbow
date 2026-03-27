@@ -15,6 +15,7 @@ interface UseAuroraPhysicsParams {
   canvasRef: RefObject<HTMLElement | null>;
   layerWrapRefs: RefObject<Array<HTMLDivElement | null>>;
   displacementRef: RefObject<SVGFEDisplacementMapElement | null>;
+  turbulenceRef: RefObject<SVGFETurbulenceElement | null>;
   layers: readonly AuroraPhysicsLayer[];
   isInteractionEnabled: boolean;
 }
@@ -83,6 +84,7 @@ export const useAuroraPhysics = ({
   canvasRef,
   layerWrapRefs,
   displacementRef,
+  turbulenceRef,
   layers,
   isInteractionEnabled,
 }: UseAuroraPhysicsParams) => {
@@ -280,6 +282,27 @@ export const useAuroraPhysics = ({
             dynamicStrength.toFixed(3),
           );
         }
+      }
+
+      if (turbulenceRef.current) {
+        // 기존 <animate> 32초 드리프트를 JS로 재현하고, 마우스 속도·가속도로 추가 흔들림을 줍니다.
+        // 32s 주기: 2π / 32000ms ≈ 0.0001963 rad/ms
+        const slowDrift = Math.sin(timestamp * 0.0001963) * 0.003;
+        const freqX = clamp(
+          0.009 + slowDrift + current.speed * 0.004 + current.acceleration * 0.001,
+          0.004,
+          0.022,
+        );
+        const freqY = clamp(
+          0.016 + Math.sin(timestamp * 0.0001963 + 0.5) * 0.0025
+            + current.speed * 0.006 + current.acceleration * 0.0015,
+          0.008,
+          0.030,
+        );
+        turbulenceRef.current.setAttribute(
+          'baseFrequency',
+          `${freqX.toFixed(4)} ${freqY.toFixed(4)}`,
+        );
       }
 
       frameId = window.requestAnimationFrame(tick);
