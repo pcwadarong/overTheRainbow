@@ -14,7 +14,7 @@ export interface AuroraPhysicsLayer {
 interface UseAuroraPhysicsParams {
   canvasRef: RefObject<HTMLElement | null>;
   layerWrapRefs: RefObject<Array<HTMLDivElement | null>>;
-  displacementRef: RefObject<SVGFEDisplacementMapElement | null>;
+  displacementRefs: RefObject<Array<SVGFEDisplacementMapElement | null>>;
   turbulenceRef: RefObject<SVGFETurbulenceElement | null>;
   layers: readonly AuroraPhysicsLayer[];
   isInteractionEnabled: boolean;
@@ -83,7 +83,7 @@ const calculateCenterWeight = (x: number, y: number) => {
 export const useAuroraPhysics = ({
   canvasRef,
   layerWrapRefs,
-  displacementRef,
+  displacementRefs,
   turbulenceRef,
   layers,
   isInteractionEnabled,
@@ -203,6 +203,12 @@ export const useAuroraPhysics = ({
       const pointerX = current.x * 28 * baseGain;
       const pointerY = current.y * 24 * baseGain;
 
+      // 마우스와 화면 중앙의 거리 기반 전역 displacement 강도를 계산합니다.
+      const distanceToCenter = clamp(Math.hypot(current.x, current.y), 0, 1.4);
+      const globalProximity = 1 - clamp(distanceToCenter / 1.1, 0, 1);
+      const dynamicStrength =
+        globalProximity * hoverBoost * (1 + current.acceleration * 1.5);
+
       const layerWraps = layerWrapRefs.current;
       if (layerWraps) {
         layerWraps.forEach((element, index) => {
@@ -238,6 +244,33 @@ export const useAuroraPhysics = ({
             `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) ` +
             `rotate(${rot.toFixed(2)}deg) ` +
             `skew(${skewX.toFixed(2)}deg, ${skewY.toFixed(2)}deg)`;
+
+          // 이 레이어의 현재 파형 중심과 마우스 사이의 근접도를 계산합니다.
+          // waveX/waveY를 뷰포트 절반 크기로 나눠 정규화(-1~1 근사)합니다.
+          const layerCenterX = Math.sin(phase) * layer.parallax * 0.5;
+          const layerCenterY = Math.cos(phase * 1.18) * layer.parallax * 0.5;
+          const mouseToLayerDist = Math.hypot(
+            current.x - layerCenterX,
+            current.y - layerCenterY,
+          );
+          const layerProximity = 1 - clamp(mouseToLayerDist / 1.5, 0, 1);
+
+          // 전역 강도에 레이어별 proximity 가중치를 더해 차등 뒤틀림을 만듭니다.
+          const perLayerScale = clamp(
+            AURORA_PHYSICS.baseDisplacementScale +
+              dynamicStrength * 62 +
+              layerProximity * 50 +
+              globalProximity * current.speed * 22 +
+              (1 - globalProximity) * current.speed * 10 +
+              current.acceleration * 12,
+            AURORA_PHYSICS.baseDisplacementScale,
+            AURORA_PHYSICS.maxDisplacementScale,
+          );
+
+          displacementRefs.current[index]?.setAttribute(
+            'scale',
+            perLayerScale.toFixed(2),
+          );
         });
       }
 
@@ -252,36 +285,10 @@ export const useAuroraPhysics = ({
           '--aurora-global-skew-y',
           `${globalSkewY.toFixed(2)}deg`,
         );
-      }
-
-      if (displacementRef.current) {
-        // 중심(또는 포인터가 중앙 근처)에서 강해지는 displacement
-        const distanceToCenter = clamp(
-          Math.hypot(current.x, current.y),
-          0,
-          1.4,
+        canvasRef.current.style.setProperty(
+          '--displacement-strength',
+          dynamicStrength.toFixed(3),
         );
-        const proximity = 1 - clamp(distanceToCenter / 1.1, 0, 1);
-        const dynamicStrength =
-          proximity * hoverBoost * (1 + current.acceleration * 1.5);
-
-        const nextScale = clamp(
-          AURORA_PHYSICS.baseDisplacementScale +
-            dynamicStrength * 62 +
-            proximity * current.speed * 22 +
-            (1 - proximity) * current.speed * 10 +
-            current.acceleration * 12,
-          AURORA_PHYSICS.baseDisplacementScale,
-          AURORA_PHYSICS.maxDisplacementScale,
-        );
-
-        displacementRef.current.setAttribute('scale', nextScale.toFixed(2));
-        if (canvasRef.current) {
-          canvasRef.current.style.setProperty(
-            '--displacement-strength',
-            dynamicStrength.toFixed(3),
-          );
-        }
       }
 
       if (turbulenceRef.current) {
