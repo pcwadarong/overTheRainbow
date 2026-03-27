@@ -101,6 +101,7 @@ export const useAuroraPhysics = ({
     const current = { x: 0, y: 0, speed: 0, acceleration: 0 };
     let hoverActive = false;
     let lastTimestamp = performance.now();
+    let prevFrameTime = performance.now();
     let frameId = 0;
 
     /**
@@ -152,8 +153,15 @@ export const useAuroraPhysics = ({
     /**
      * 프레임 단위로 레이어의 위치/회전/왜곡과 SVG displacement를 갱신합니다.
      * 디자인 의도: 레이어별 위상차와 개별 물리 상수로 유기적 물결 운동을 형성합니다.
+     * dtFactor로 spring 보간을 정규화해 60Hz~144Hz 어떤 환경에서도 동일한 물리 감각을 보장합니다.
      */
     const tick = (timestamp: number) => {
+      // 프레임 간격을 측정해 spring 수렴 속도를 주사율 독립적으로 만듭니다.
+      // Math.min(..., 50): 탭 백그라운드 복귀 시 dt가 수백 ms로 튀는 케이스를 방어합니다.
+      const rawDt = timestamp - prevFrameTime;
+      prevFrameTime = timestamp;
+      const dtFactor = Math.min(rawDt, 50) / 16.667;
+
       if (!isInteractionEnabled) {
         target.x = 0;
         target.y = 0;
@@ -162,13 +170,14 @@ export const useAuroraPhysics = ({
         hoverActive = false;
       }
 
-      current.x += (target.x - current.x) * AURORA_PHYSICS.stiffness;
-      current.y += (target.y - current.y) * AURORA_PHYSICS.stiffness;
+      current.x += (target.x - current.x) * AURORA_PHYSICS.stiffness * dtFactor;
+      current.y += (target.y - current.y) * AURORA_PHYSICS.stiffness * dtFactor;
       current.speed +=
-        (target.speed - current.speed) * (1 - AURORA_PHYSICS.damping);
+        (target.speed - current.speed) * (1 - AURORA_PHYSICS.damping) * dtFactor;
       current.acceleration +=
         (target.acceleration - current.acceleration) *
-        (1 - AURORA_PHYSICS.damping);
+        (1 - AURORA_PHYSICS.damping) *
+        dtFactor;
 
       const centerWeight = calculateCenterWeight(current.x, current.y);
       const hoverBoost = hoverActive ? AURORA_PHYSICS.hoverBoost : 1;
