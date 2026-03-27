@@ -21,13 +21,13 @@
 }
 
 /* 개별 오로라 레이어. 색상/왜곡/밝기 등은 전부 CSS 변수로 주입 */
+/* filter는 레이어별 ID로 개별 적용하므로 인라인 style로 전달됨 */
 .layer {
   position: absolute;
   inset: -8%;
   opacity: 0.78;
   transform-origin: center;
   mix-blend-mode: var(--layer-blend-mode, screen);
-  filter: url(#aurora-displace) blur(22px);
   transform-style: preserve-3d;
   will-change: transform;
 }

@@ -12,6 +12,7 @@ type AuroraStyle = React.CSSProperties & Record<`--${string}`, string>;
 
 interface AuroraLayerViewModel {
   id: string;
+  filterId: string;
   className: string;
   style: AuroraStyle;
   flowSpeed: number;
@@ -28,47 +29,55 @@ const motionClassMap: Record<AuroraMotionPattern, string> = {
 };
 
 // Filter는 오로라 질감(Displacement/Blur/Saturate)을 담당하는 순수 프레젠테이션 컴포넌트입니다.
+// baseFrequency는 <animate> 대신 JS(useAuroraPhysics)가 직접 갱신해 마우스 반응을 반영합니다.
+// 레이어별 개별 filter를 렌더링해 per-layer displacement scale 제어를 가능하게 합니다.
+// SVG filter는 스코프가 독립적이므로 turbulenceRefs 배열로 각 feTurbulence를 개별 갱신합니다.
 const AuroraFilter = memo(
   ({
-    displacementRef,
+    filterIds,
+    displacementRefs,
+    turbulenceRefs,
   }: {
-    displacementRef: React.MutableRefObject<SVGFEDisplacementMapElement | null>;
+    filterIds: string[];
+    displacementRefs: React.MutableRefObject<Array<SVGFEDisplacementMapElement | null>>;
+    turbulenceRefs: React.MutableRefObject<Array<SVGFETurbulenceElement | null>>;
   }) => (
     <svg className={styles.filterDefs} aria-hidden="true" focusable="false">
       <defs>
-        <filter
-          id="aurora-displace"
-          x="-20%"
-          y="-20%"
-          width="140%"
-          height="140%"
-          colorInterpolationFilters="sRGB"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.009 0.016"
-            numOctaves="3"
-            seed="17"
-            result="auroraNoise"
+        {filterIds.map((id, index) => (
+          <filter
+            key={id}
+            id={id}
+            x="-20%"
+            y="-20%"
+            width="140%"
+            height="140%"
+            colorInterpolationFilters="sRGB"
           >
-            <animate
-              attributeName="baseFrequency"
-              dur="32s"
-              values="0.009 0.016;0.013 0.02;0.007 0.015;0.009 0.016"
-              repeatCount="indefinite"
+            <feTurbulence
+              ref={(el) => {
+                turbulenceRefs.current[index] = el;
+              }}
+              type="fractalNoise"
+              baseFrequency="0.009 0.016"
+              numOctaves="3"
+              seed="17"
+              result="auroraNoise"
             />
-          </feTurbulence>
-          <feDisplacementMap
-            ref={displacementRef}
-            in="SourceGraphic"
-            in2="auroraNoise"
-            scale="18"
-            xChannelSelector="R"
-            yChannelSelector="B"
-          />
-          <feGaussianBlur stdDeviation="20" />
-          <feColorMatrix type="saturate" values="1.5" />
-        </filter>
+            <feDisplacementMap
+              ref={(el) => {
+                displacementRefs.current[index] = el;
+              }}
+              in="SourceGraphic"
+              in2="auroraNoise"
+              scale="18"
+              xChannelSelector="R"
+              yChannelSelector="B"
+            />
+            <feGaussianBlur stdDeviation="20" />
+            <feColorMatrix type="saturate" values="1.5" />
+          </filter>
+        ))}
       </defs>
     </svg>
   ),
@@ -110,7 +119,8 @@ const AuroraBackground = ({
 }: AuroraBackgroundProps) => {
   const canvasRef = useRef<HTMLElement | null>(null);
   const layerWrapRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const displacementRef = useRef<SVGFEDisplacementMapElement | null>(null);
+  const displacementRefs = useRef<Array<SVGFEDisplacementMapElement | null>>([]);
+  const turbulenceRefs = useRef<Array<SVGFETurbulenceElement | null>>([]);
 
   const palette = AURORA_PALETTES;
 
@@ -121,38 +131,45 @@ const AuroraBackground = ({
   );
 
   // 설정 프리셋을 실제 DOM 스타일로 투영합니다.
+  // filterId를 레이어별로 고유하게 생성해 per-layer displacement를 적용합니다.
   const layers = useMemo<AuroraLayerViewModel[]>(
     () =>
-      AURORA_LAYER_PRESETS.map((preset) => ({
-        id: preset.id,
-        className: `${styles.layer} ${motionClassMap[preset.motion]}`,
-        style: {
-          width: preset.width,
-          height: preset.height,
-          borderRadius: preset.borderRadius,
-          transformOrigin: preset.transformOrigin,
-          animationDuration: `${preset.durationSec}s`,
-          animationDelay: `${preset.delaySec}s`,
-          '--layer-stretch-x': `${preset.stretchX}`,
-          '--layer-stretch-y': `${preset.stretchY}`,
-          '--layer-tilt': `${preset.tiltDeg}deg`,
-          '--layer-tilt-y': `${preset.tiltYDeg}deg`,
-          '--layer-blend-mode': preset.blendMode,
-          background: palette.tones[preset.tone],
-        },
-        flowSpeed: preset.flowSpeed,
-        phaseOffset: preset.phaseOffset,
-        rotationDir: preset.physics.rotationDir,
-        inertia: preset.physics.inertia,
-        parallax: preset.physics.parallax,
-      })),
+      AURORA_LAYER_PRESETS.map((preset, index) => {
+        const filterId = `aurora-displace-${index}`;
+        return {
+          id: preset.id,
+          filterId,
+          className: `${styles.layer} ${motionClassMap[preset.motion]}`,
+          style: {
+            width: preset.width,
+            height: preset.height,
+            borderRadius: preset.borderRadius,
+            transformOrigin: preset.transformOrigin,
+            animationDuration: `${preset.durationSec}s`,
+            animationDelay: `${preset.delaySec}s`,
+            '--layer-stretch-x': `${preset.stretchX}`,
+            '--layer-stretch-y': `${preset.stretchY}`,
+            '--layer-tilt': `${preset.tiltDeg}deg`,
+            '--layer-tilt-y': `${preset.tiltYDeg}deg`,
+            '--layer-blend-mode': preset.blendMode,
+            background: palette.tones[preset.tone],
+            filter: `url(#${filterId}) blur(22px)`,
+          },
+          flowSpeed: preset.flowSpeed,
+          phaseOffset: preset.phaseOffset,
+          rotationDir: preset.physics.rotationDir,
+          inertia: preset.physics.inertia,
+          parallax: preset.physics.parallax,
+        };
+      }),
     [palette.tones],
   );
 
   useAuroraPhysics({
     canvasRef,
     layerWrapRefs,
-    displacementRef,
+    displacementRefs,
+    turbulenceRefs,
     layers,
     isInteractionEnabled,
   });
@@ -165,7 +182,11 @@ const AuroraBackground = ({
       role="img"
       aria-label="Animated aurora background"
     >
-      <AuroraFilter displacementRef={displacementRef} />
+      <AuroraFilter
+        filterIds={layers.map((l) => l.filterId)}
+        displacementRefs={displacementRefs}
+        turbulenceRefs={turbulenceRefs}
+      />
 
       {layers.map((layer, index) => (
         <AuroraLayer
