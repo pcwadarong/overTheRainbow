@@ -1,0 +1,618 @@
+{
+  "measuredAt": "2026-12-06T16:10:05.461Z",
+  "conditions": {
+    "browser": "Chrome 158.0.8127.108 headed",
+    "window": "1728x1117",
+    "warmupMs": 2500,
+    "idleMs": 6000,
+    "moveMs": 8000,
+    "traceMs": 5000,
+    "pointerIntervalMs": 8,
+    "runs": 3,
+    "network": "localhost only (Firebase blocked, letters empty)",
+    "viewport": "1510x913@2x"
+  },
+  "versions": {
+    "v1": {
+      "smoothness": {
+        "median": {
+          "idle": {
+            "fps": 88,
+            "frameP50": 8.4,
+            "frameP95": 17.1,
+            "frameP99": 17.5,
+            "frameMax": 17.7,
+            "over16Pct": 0.2,
+            "over33Pct": 0,
+            "mainBusyPct": 3.3,
+            "scriptMsPerSec": 10.8
+          },
+          "move": {
+            "fps": 78.3,
+            "frameP50": 15.8,
+            "frameP95": 17.3,
+            "frameP99": 17.6,
+            "frameMax": 17.7,
+            "over16Pct": 0.3,
+            "over33Pct": 0,
+            "mainBusyPct": 4.4,
+            "scriptMsPerSec": 11.6
+          }
+        },
+        "samples": [
+          {
+            "idle": {
+              "fps": 88,
+              "frameP50": 8.4,
+              "frameP95": 17.1,
+              "frameP99": 17.5,
+              "frameMax": 17.7,
+              "over16Pct": 0.2,
+              "over33Pct": 0,
+              "mainBusyPct": 3.3,
+              "scriptMsPerSec": 10.8
+            },
+            "move": {
+              "fps": 78.3,
+              "frameP50": 15.9,
+              "frameP95": 17.1,
+              "frameP99": 17.5,
+              "frameMax": 17.7,
+              "over16Pct": 0.3,
+              "over33Pct": 0,
+              "mainBusyPct": 4.4,
+              "scriptMsPerSec": 11.3
+            }
+          },
+          {
+            "idle": {
+              "fps": 87,
+              "frameP50": 8.4,
+              "frameP95": 16.9,
+              "frameP99": 17.5,
+              "frameMax": 19.3,
+              "over16Pct": 0.2,
+              "over33Pct": 0,
+              "mainBusyPct": 3.5,
+              "scriptMsPerSec": 11.2
+            },
+            "move": {
+              "fps": 78.1,
+              "frameP50": 15.8,
+              "frameP95": 17.4,
+              "frameP99": 17.6,
+              "frameMax": 17.7,
+              "over16Pct": 0.3,
+              "over33Pct": 0,
+              "mainBusyPct": 4.5,
+              "scriptMsPerSec": 11.6
+            }
+          },
+          {
+            "idle": {
+              "fps": 88.6,
+              "frameP50": 8.5,
+              "frameP95": 17.2,
+              "frameP99": 17.5,
+              "frameMax": 17.7,
+              "over16Pct": 0.2,
+              "over33Pct": 0,
+              "mainBusyPct": 3,
+              "scriptMsPerSec": 10
+            },
+            "move": {
+              "fps": 78.3,
+              "frameP50": 15.8,
+              "frameP95": 17.3,
+              "frameP99": 17.6,
+              "frameMax": 17.7,
+              "over16Pct": 0.5,
+              "over33Pct": 0,
+              "mainBusyPct": 4.4,
+              "scriptMsPerSec": 11.8
+            }
+          }
+        ]
+      },
+      "cost": {
+        "threadBusyPct": {
+          "gpuMain": 98.3,
+          "vizCompositor": 3,
+          "rendererMain": 5.2,
+          "rendererCompositor": 3.5
+        },
+        "frames": {
+          "total": 1045,
+          "dropped": 157,
+          "droppedPct": 15,
+          "states": {
+            "STATE_PRESENTED_ALL": 444,
+            "STATE_PRESENTED_PARTIAL": 444,
+            "STATE_DROPPED": 157
+          }
+        }
+      }
+    },
+    "v2": {
+      "smoothness": {
+        "median": {
+          "idle": {
+            "fps": 74.7,
+            "frameP50": 16.1,
+            "frameP95": 17.5,
+            "frameP99": 17.6,
+            "frameMax": 17.7,
+            "over16Pct": 0.5,
+            "over33Pct": 0,
+            "mainBusyPct": 3.2,
+            "scriptMsPerSec": 11
+          },
+          "move": {
+            "fps": 67.6,
+            "frameP50": 16.6,
+            "frameP95": 17.5,
+            "frameP99": 17.7,
+            "frameMax": 25.1,
+            "over16Pct": 1.8,
+            "over33Pct": 0,
+            "mainBusyPct": 4,
+            "scriptMsPerSec": 10.8
+          }
+        },
+        "samples": [
+          {
+            "idle": {
+              "fps": 74.8,
+              "frameP50": 16.1,
+              "frameP95": 17.5,
+              "frameP99": 17.6,
+              "frameMax": 17.7,
+              "over16Pct": 0.4,
+              "over33Pct": 0,
+              "mainBusyPct": 3.2,
+              "scriptMsPerSec": 11.1
+            },
+            "move": {
+              "fps": 67.9,
+              "frameP50": 16.6,
+              "frameP95": 17.5,
+              "frameP99": 17.6,
+              "frameMax": 25.1,
+              "over16Pct": 0.6,
+              "over33Pct": 0,
+              "mainBusyPct": 3.9,
+              "scriptMsPerSec": 10.6
+            }
+          },
+          {
+            "idle": {
+              "fps": 72.7,
+              "frameP50": 16.5,
+              "frameP95": 17.5,
+              "frameP99": 17.6,
+              "frameMax": 17.7,
+              "over16Pct": 0.5,
+              "over33Pct": 0,
+              "mainBusyPct": 3.1,
+              "scriptMsPerSec": 10.4
+            },
+            "move": {
+              "fps": 67.1,
+              "frameP50": 16.6,
+              "frameP95": 17.6,
+              "frameP99": 17.7,
+              "frameMax": 25.1,
+              "over16Pct": 2.4,
+              "over33Pct": 0,
+              "mainBusyPct": 4.1,
+              "scriptMsPerSec": 10.8
+            }
+          },
+          {
+            "idle": {
+              "fps": 74.7,
+              "frameP50": 16.1,
+              "frameP95": 17.5,
+              "frameP99": 17.6,
+              "frameMax": 25.4,
+              "over16Pct": 0.7,
+              "over33Pct": 0,
+              "mainBusyPct": 3.2,
+              "scriptMsPerSec": 11
+            },
+            "move": {
+              "fps": 67.6,
+              "frameP50": 16.6,
+              "frameP95": 17.5,
+              "frameP99": 17.7,
+              "frameMax": 25.9,
+              "over16Pct": 1.8,
+              "over33Pct": 0,
+              "mainBusyPct": 4,
+              "scriptMsPerSec": 10.9
+            }
+          }
+        ]
+      },
+      "cost": {
+        "threadBusyPct": {
+          "gpuMain": 98.4,
+          "vizCompositor": 1.9,
+          "rendererMain": 4.2,
+          "rendererCompositor": 2.6
+        },
+        "frames": {
+          "total": 979,
+          "dropped": 221,
+          "droppedPct": 22.6,
+          "states": {
+            "STATE_PRESENTED_ALL": 379,
+            "STATE_PRESENTED_PARTIAL": 379,
+            "STATE_DROPPED": 221
+          }
+        }
+      }
+    },
+    "v3": {
+      "smoothness": {
+        "median": {
+          "idle": {
+            "fps": 33.3,
+            "frameP50": 32.8,
+            "frameP95": 34.2,
+            "frameP99": 41.9,
+            "frameMax": 50.1,
+            "over16Pct": 97,
+            "over33Pct": 1.5,
+            "mainBusyPct": 2.5,
+            "scriptMsPerSec": 2.3
+          },
+          "move": {
+            "fps": 32.7,
+            "frameP50": 33.2,
+            "frameP95": 34.2,
+            "frameP99": 34.3,
+            "frameMax": 40.8,
+            "over16Pct": 100,
+            "over33Pct": 0.4,
+            "mainBusyPct": 5,
+            "scriptMsPerSec": 3.4
+          }
+        },
+        "samples": [
+          {
+            "idle": {
+              "fps": 33.2,
+              "frameP50": 32.8,
+              "frameP95": 34.2,
+              "frameP99": 41.9,
+              "frameMax": 42.2,
+              "over16Pct": 99,
+              "over33Pct": 1.5,
+              "mainBusyPct": 2.5,
+              "scriptMsPerSec": 2.2
+            },
+            "move": {
+              "fps": 33,
+              "frameP50": 33.2,
+              "frameP95": 34.1,
+              "frameP99": 34.3,
+              "frameMax": 34.3,
+              "over16Pct": 99.6,
+              "over33Pct": 0,
+              "mainBusyPct": 4.8,
+              "scriptMsPerSec": 3.2
+            }
+          },
+          {
+            "idle": {
+              "fps": 34.2,
+              "frameP50": 32.5,
+              "frameP95": 34.3,
+              "frameP99": 57.8,
+              "frameMax": 58.4,
+              "over16Pct": 92.7,
+              "over33Pct": 4.4,
+              "mainBusyPct": 2.5,
+              "scriptMsPerSec": 2.3
+            },
+            "move": {
+              "fps": 32.7,
+              "frameP50": 33.2,
+              "frameP95": 34.3,
+              "frameP99": 34.4,
+              "frameMax": 41.5,
+              "over16Pct": 100,
+              "over33Pct": 1.1,
+              "mainBusyPct": 5,
+              "scriptMsPerSec": 3.4
+            }
+          },
+          {
+            "idle": {
+              "fps": 33.3,
+              "frameP50": 33.2,
+              "frameP95": 34.2,
+              "frameP99": 41.5,
+              "frameMax": 50.1,
+              "over16Pct": 97,
+              "over33Pct": 1.5,
+              "mainBusyPct": 2.3,
+              "scriptMsPerSec": 2.3
+            },
+            "move": {
+              "fps": 32.5,
+              "frameP50": 33.2,
+              "frameP95": 34.2,
+              "frameP99": 34.3,
+              "frameMax": 40.8,
+              "over16Pct": 100,
+              "over33Pct": 0.4,
+              "mainBusyPct": 5,
+              "scriptMsPerSec": 3.7
+            }
+          }
+        ]
+      },
+      "cost": {
+        "threadBusyPct": {
+          "gpuMain": 97,
+          "vizCompositor": 6.1,
+          "rendererMain": 5.5,
+          "rendererCompositor": 3.8
+        },
+        "frames": {
+          "total": 769,
+          "dropped": 441,
+          "droppedPct": 57.3,
+          "states": {
+            "STATE_PRESENTED_ALL": 162,
+            "STATE_PRESENTED_PARTIAL": 162,
+            "STATE_DROPPED": 441,
+            "STATE_NO_UPDATE_DESIRED": 4
+          }
+        }
+      }
+    },
+    "v4": {
+      "smoothness": {
+        "median": {
+          "idle": {
+            "fps": 32,
+            "frameP50": 33.3,
+            "frameP95": 34.3,
+            "frameP99": 41.8,
+            "frameMax": 41.8,
+            "over16Pct": 100,
+            "over33Pct": 2.1,
+            "mainBusyPct": 2.5,
+            "scriptMsPerSec": 3
+          },
+          "move": {
+            "fps": 32.2,
+            "frameP50": 33.3,
+            "frameP95": 34.2,
+            "frameP99": 41.7,
+            "frameMax": 42.6,
+            "over16Pct": 100,
+            "over33Pct": 2.3,
+            "mainBusyPct": 5.1,
+            "scriptMsPerSec": 4.4
+          }
+        },
+        "samples": [
+          {
+            "idle": {
+              "fps": 32,
+              "frameP50": 33.3,
+              "frameP95": 34.3,
+              "frameP99": 41.8,
+              "frameMax": 41.8,
+              "over16Pct": 100,
+              "over33Pct": 2.1,
+              "mainBusyPct": 2.5,
+              "scriptMsPerSec": 3
+            },
+            "move": {
+              "fps": 32.2,
+              "frameP50": 33.3,
+              "frameP95": 34.2,
+              "frameP99": 34.4,
+              "frameMax": 42.6,
+              "over16Pct": 100,
+              "over33Pct": 1.2,
+              "mainBusyPct": 5.1,
+              "scriptMsPerSec": 4.4
+            }
+          },
+          {
+            "idle": {
+              "fps": 32,
+              "frameP50": 33.3,
+              "frameP95": 34.2,
+              "frameP99": 41.6,
+              "frameMax": 41.7,
+              "over16Pct": 100,
+              "over33Pct": 1.6,
+              "mainBusyPct": 2.5,
+              "scriptMsPerSec": 2.9
+            },
+            "move": {
+              "fps": 31.5,
+              "frameP50": 33.3,
+              "frameP95": 34.3,
+              "frameP99": 42.1,
+              "frameMax": 42.6,
+              "over16Pct": 100,
+              "over33Pct": 4,
+              "mainBusyPct": 5.7,
+              "scriptMsPerSec": 4.8
+            }
+          },
+          {
+            "idle": {
+              "fps": 36.3,
+              "frameP50": 25.9,
+              "frameP95": 57.4,
+              "frameP99": 58.3,
+              "frameMax": 58.7,
+              "over16Pct": 76.6,
+              "over33Pct": 11,
+              "mainBusyPct": 3.1,
+              "scriptMsPerSec": 3.6
+            },
+            "move": {
+              "fps": 32.6,
+              "frameP50": 33.3,
+              "frameP95": 34.1,
+              "frameP99": 41.7,
+              "frameMax": 57.6,
+              "over16Pct": 97.7,
+              "over33Pct": 2.3,
+              "mainBusyPct": 5.1,
+              "scriptMsPerSec": 4.4
+            }
+          }
+        ]
+      },
+      "cost": {
+        "threadBusyPct": {
+          "gpuMain": 97.2,
+          "vizCompositor": 7.5,
+          "rendererMain": 6,
+          "rendererCompositor": 4.2
+        },
+        "frames": {
+          "total": 757,
+          "dropped": 447,
+          "droppedPct": 59,
+          "states": {
+            "STATE_PRESENTED_ALL": 155,
+            "STATE_PRESENTED_PARTIAL": 155,
+            "STATE_DROPPED": 447
+          }
+        }
+      }
+    },
+    "v5": {
+      "smoothness": {
+        "median": {
+          "idle": {
+            "fps": 98.2,
+            "frameP50": 8.4,
+            "frameP95": 16.7,
+            "frameP99": 17.5,
+            "frameMax": 17.7,
+            "over16Pct": 0.2,
+            "over33Pct": 0,
+            "mainBusyPct": 7.9,
+            "scriptMsPerSec": 9.2
+          },
+          "move": {
+            "fps": 102.1,
+            "frameP50": 8.4,
+            "frameP95": 16.8,
+            "frameP99": 17.5,
+            "frameMax": 17.7,
+            "over16Pct": 0.2,
+            "over33Pct": 0,
+            "mainBusyPct": 14,
+            "scriptMsPerSec": 11.9
+          }
+        },
+        "samples": [
+          {
+            "idle": {
+              "fps": 98.2,
+              "frameP50": 8.4,
+              "frameP95": 16.7,
+              "frameP99": 17.5,
+              "frameMax": 17.7,
+              "over16Pct": 0.2,
+              "over33Pct": 0,
+              "mainBusyPct": 7.9,
+              "scriptMsPerSec": 9.2
+            },
+            "move": {
+              "fps": 103.2,
+              "frameP50": 8.4,
+              "frameP95": 16.7,
+              "frameP99": 17.4,
+              "frameMax": 17.7,
+              "over16Pct": 0.2,
+              "over33Pct": 0,
+              "mainBusyPct": 13.9,
+              "scriptMsPerSec": 11.7
+            }
+          },
+          {
+            "idle": {
+              "fps": 103.8,
+              "frameP50": 8.4,
+              "frameP95": 16.7,
+              "frameP99": 17.2,
+              "frameMax": 17.7,
+              "over16Pct": 0.2,
+              "over33Pct": 0,
+              "mainBusyPct": 7.3,
+              "scriptMsPerSec": 8.2
+            },
+            "move": {
+              "fps": 99.1,
+              "frameP50": 8.4,
+              "frameP95": 16.8,
+              "frameP99": 17.5,
+              "frameMax": 17.7,
+              "over16Pct": 0.1,
+              "over33Pct": 0,
+              "mainBusyPct": 17,
+              "scriptMsPerSec": 13.8
+            }
+          },
+          {
+            "idle": {
+              "fps": 94.3,
+              "frameP50": 8.4,
+              "frameP95": 16.8,
+              "frameP99": 17.6,
+              "frameMax": 17.7,
+              "over16Pct": 0.4,
+              "over33Pct": 0,
+              "mainBusyPct": 8.4,
+              "scriptMsPerSec": 9.8
+            },
+            "move": {
+              "fps": 102.1,
+              "frameP50": 8.4,
+              "frameP95": 16.8,
+              "frameP99": 17.5,
+              "frameMax": 17.7,
+              "over16Pct": 0.2,
+              "over33Pct": 0,
+              "mainBusyPct": 14,
+              "scriptMsPerSec": 11.9
+            }
+          }
+        ]
+      },
+      "cost": {
+        "threadBusyPct": {
+          "gpuMain": 98.2,
+          "vizCompositor": 8.6,
+          "rendererMain": 14.4,
+          "rendererCompositor": 5.8
+        },
+        "frames": {
+          "total": 1118,
+          "dropped": 80,
+          "droppedPct": 7.2,
+          "states": {
+            "STATE_PRESENTED_ALL": 519,
+            "STATE_PRESENTED_PARTIAL": 519,
+            "STATE_DROPPED": 80
+          }
+        }
+      }
+    }
+  }
+}
