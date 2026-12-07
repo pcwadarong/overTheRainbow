@@ -1,7 +1,7 @@
 import { RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 
 import useIsTouchDevice from './useIsTouchDevice';
-import { AURORA_PHYSICS } from '../constants/aurora.config';
+import { AURORA_PHYSICS, AURORA_WARP } from '../constants/aurora.config';
 
 export interface AuroraPhysicsLayer {
   parallax: number;
@@ -13,6 +13,9 @@ export interface AuroraPhysicsLayer {
 
 interface UseAuroraPhysicsParams {
   layerWrapRefs: RefObject<Array<HTMLDivElement | null>>;
+  warpWrapRefs: RefObject<Array<HTMLDivElement | null>>;
+  warpGroupRef: RefObject<HTMLDivElement | null>;
+  warpInnerRef: RefObject<HTMLDivElement | null>;
   displacementRef: RefObject<SVGFEDisplacementMapElement | null>;
   turbulenceRef: RefObject<SVGFETurbulenceElement | null>;
   layers: readonly AuroraPhysicsLayer[];
@@ -39,6 +42,9 @@ const normalizePointer = (event: PointerEvent) => ({
  */
 export const useAuroraPhysics = ({
   layerWrapRefs,
+  warpWrapRefs,
+  warpGroupRef,
+  warpInnerRef,
   displacementRef,
   turbulenceRef,
   layers,
@@ -58,6 +64,12 @@ export const useAuroraPhysics = ({
     // target: 마지막 포인터 위치 (-1..1). current: 레이어가 실제로 따라가는 위치.
     const target = { x: 0, y: 0 };
     const current = { x: 0, y: 0 };
+    // 국소 뒤틀림: 지난 프레임의 target, 마스크 원 위치(px), 세기(0..1).
+    const lastTarget = { x: 0, y: 0 };
+    const pointerPx = { x: -9999, y: -9999 };
+    const warpPx = { x: -9999, y: -9999 };
+    let warp = 0;
+    let appliedWarp = -1;
     let prevFrameTime = performance.now();
     let frameId = 0;
 
@@ -67,12 +79,22 @@ export const useAuroraPhysics = ({
       const { x, y } = normalizePointer(event);
       target.x = x;
       target.y = y;
+      pointerPx.x = event.clientX;
+      pointerPx.y = event.clientY;
+      // 화면 밖에서 처음 들어오면 마스크가 화면을 가로질러 날아오지 않게 바로 옮긴다.
+      if (warpPx.x < -9000) {
+        warpPx.x = pointerPx.x;
+        warpPx.y = pointerPx.y;
+      }
     };
 
     /** 포인터가 화면을 떠나면 레이어가 원래 자리로 천천히 돌아온다. */
     const resetPointer = () => {
       target.x = 0;
       target.y = 0;
+      // 가운데로 되돌린 것을 "빠른 이동"으로 세지 않게 같이 맞춘다.
+      lastTarget.x = 0;
+      lastTarget.y = 0;
     };
 
     // 필터 질감은 마우스와 상관없이 고정한다. 마우스가 없을 때(이전 버전에서 늘 그렇던
@@ -102,6 +124,40 @@ export const useAuroraPhysics = ({
       current.x += (target.x - current.x) * follow;
       current.y += (target.y - current.y) * follow;
 
+      // 세기는 프레임마다 target이 움직인 거리로 정한다. pointermove에서 계산하면
+      // 멈췄을 때 마지막 값이 남는다(이전 버전의 버그). 여기서는 움직임이 없으면
+      // decay만 적용돼 자연히 0으로 돌아간다.
+      const moved =
+        Math.hypot(target.x - lastTarget.x, target.y - lastTarget.y) / dtFactor;
+      lastTarget.x = target.x;
+      lastTarget.y = target.y;
+      warp = Math.max(
+        warp * Math.pow(AURORA_WARP.decay, dtFactor),
+        Math.min(moved * AURORA_WARP.gain, 1),
+      );
+      const warpFollow = 1 - Math.pow(1 - AURORA_WARP.follow, dtFactor);
+      warpPx.x += (pointerPx.x - warpPx.x) * warpFollow;
+      warpPx.y += (pointerPx.y - warpPx.y) * warpFollow;
+      const warpGroup = warpGroupRef.current;
+      // 세기가 0에 붙어 있으면 style을 건드리지 않는다.
+      if (warpGroup && (warp > 0.002 || appliedWarp !== 0)) {
+        appliedWarp = warp > 0.002 ? warp : 0;
+        const r = AURORA_WARP.radiusPx;
+        const left = (warpPx.x - r).toFixed(1);
+        const top = (warpPx.y - r).toFixed(1);
+        const innerLeft = (r - warpPx.x).toFixed(1);
+        const innerTop = (r - warpPx.y).toFixed(1);
+        // 창(필터가 걸린 2r 크기 상자)은 커서로, 안쪽 레이어는 반대로 옮겨 제자리에 둔다.
+        // 필터 계산 면적이 화면 전체가 아니라 창 크기로 줄어든다.
+        warpGroup.style.opacity = appliedWarp.toFixed(3);
+        // opacity 0은 그리기를 건너뛴다는 보장이 없다. 안 보일 때는 visibility로 끈다.
+        warpGroup.style.visibility = appliedWarp > 0 ? 'visible' : 'hidden';
+        warpGroup.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+        const inner = warpInnerRef.current;
+        if (inner)
+          inner.style.transform = `translate3d(${innerLeft}px, ${innerTop}px, 0)`;
+      }
+
       const pointerX = current.x * AURORA_PHYSICS.pointerShiftPx;
       const pointerY = current.y * AURORA_PHYSICS.pointerShiftPx * 0.8;
 
@@ -123,9 +179,13 @@ export const useAuroraPhysics = ({
         const ty = (pointerY * layer.parallax + waveY) * inertiaFactor;
         const rot = waveRot * inertiaFactor;
 
-        element.style.transform =
+        const transform =
           `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) ` +
           `rotate(${rot.toFixed(2)}deg)`;
+        element.style.transform = transform;
+        // 국소 뒤틀림 묶음도 같은 자리에 있어야 겹쳐 보이지 않는다.
+        const warpElement = warpWrapRefs.current?.[index];
+        if (warpElement) warpElement.style.transform = transform;
       });
 
       // 32초 주기로 노이즈 무늬가 천천히 바뀐다. 2π / 32000ms ≈ 0.0001963 rad/ms
@@ -150,5 +210,14 @@ export const useAuroraPhysics = ({
       window.removeEventListener('blur', resetPointer);
       window.cancelAnimationFrame(frameId);
     };
-  }, [displacementRef, isTouchDevice, layerWrapRefs, layers, turbulenceRef]);
+  }, [
+    displacementRef,
+    isTouchDevice,
+    layerWrapRefs,
+    layers,
+    turbulenceRef,
+    warpGroupRef,
+    warpInnerRef,
+    warpWrapRefs,
+  ]);
 };

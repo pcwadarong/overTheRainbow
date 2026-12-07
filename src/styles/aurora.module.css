@@ -16,6 +16,31 @@
   inset: 0;
 }
 
+/* 커서 주변 국소 뒤틀림 창. 2r 크기 상자에만 필터를 걸어 계산 면적을 줄인다.
+   위치·불투명도는 훅이 프레임마다 갱신 */
+.warpGroup {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--warp-radius) * 2);
+  height: calc(var(--warp-radius) * 2);
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(-9999px, -9999px, 0);
+  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent);
+  mask-image: radial-gradient(closest-side, #000 35%, transparent);
+}
+
+/* 창 안에서 바탕 묶음과 같은 자리에 레이어를 두는 화면 크기 상자 */
+.warpInner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+}
+
 /* 포인터 반응은 래퍼에 적용해, 내부 드리프트 애니메이션과 독립적으로 합성 */
 .layerWrap {
   position: absolute;
