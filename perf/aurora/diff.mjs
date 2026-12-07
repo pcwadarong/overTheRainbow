@@ -27,12 +27,18 @@ const page = await browser.newPage();
 const result = await page.evaluate(
   async ([srcA, srcB]) => {
     const load = (src) =>
-      new Promise((ok) => {
+      new Promise((ok, fail) => {
         const img = new Image();
         img.onload = () => ok(img);
+        img.onerror = () => fail(new Error('이미지를 디코딩하지 못했어요'));
         img.src = src;
       });
     const [ia, ib] = await Promise.all([load(srcA), load(srcB)]);
+    if (ia.width !== ib.width || ia.height !== ib.height) {
+      throw new Error(
+        `두 이미지 크기가 달라요: ${ia.width}x${ia.height} vs ${ib.width}x${ib.height}`,
+      );
+    }
     const pixels = (img) => {
       const c = new OffscreenCanvas(img.width, img.height);
       const ctx = c.getContext('2d');

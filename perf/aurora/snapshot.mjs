@@ -7,11 +7,12 @@
 // Math.random은 고정 시드로 묶는다. 그래서 두 버전의 차이는 렌더링 방식 차이만 남는다.
 // 마우스는 움직이지 않는다 (가만히 둔 화면 비교).
 
-import { mkdir, readFile, stat } from 'node:fs/promises';
-import { createServer } from 'node:http';
-import { extname, join, resolve } from 'node:path';
+import { mkdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
 
 import { chromium } from 'playwright-core';
+
+import { parseTarget, serveDist } from './shared.mjs';
 
 const CHROME =
   process.env.CHROME_PATH ??
@@ -23,39 +24,11 @@ let atSec = [8, 24];
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--at') atSec = args[++i].split(',').map(Number);
   else {
-    const [label, dir] = args[i].split('=');
-    targets.push({ label, dir: resolve(dir) });
+    targets.push(parseTarget(args[i]));
   }
 }
 
-const MIME = {
-  '.html': 'text/html',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.svg': 'image/svg+xml',
-  '.otf': 'font/otf',
-};
-
-const serve = (root) =>
-  new Promise((ok) => {
-    const server = createServer(async (req, res) => {
-      let file = join(
-        root,
-        decodeURIComponent(new URL(req.url, 'http://x').pathname),
-      );
-      try {
-        if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
-        const body = await readFile(file);
-        res.writeHead(200, {
-          'content-type': MIME[extname(file)] ?? 'application/octet-stream',
-        });
-        res.end(body);
-      } catch {
-        res.writeHead(404).end();
-      }
-    });
-    server.listen(0, () => ok(server));
-  });
+const CLOCK_START_MS = 1000;
 
 const SEEDED_RANDOM = () => {
   let s = 20241111;
@@ -72,8 +45,7 @@ const browser = await chromium.launch({
 await mkdir(resolve('screenshots'), { recursive: true });
 
 for (const { label, dir } of targets) {
-  const server = await serve(dir);
-  const url = `http://localhost:${server.address().port}/`;
+  const { server, url } = await serveDist(dir);
   for (const sec of atSec) {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
@@ -83,8 +55,10 @@ for (const { label, dir } of targets) {
     );
     await context.addInitScript(SEEDED_RANDOM);
     const page = await context.newPage();
+    // install 한 시계는 실제 시간으로 흐르기 때문에 pauseAt(0)은 그사이 1ms만 흘러도
+    // "과거로 갈 수 없음"으로 실패한다. 넉넉히 앞선 시각에서 멈춘 채로 페이지를 연다.
     await page.clock.install({ time: 0 });
-    await page.clock.pauseAt(0);
+    await page.clock.pauseAt(CLOCK_START_MS);
     await page.goto(url, { waitUntil: 'load' });
     // 멈춘 시계를 sec초만큼 프레임 단위로 돌린다. 로딩에 걸린 실제 시간은 섞이지 않고,
     // framer-motion처럼 rAF를 한 프레임씩 밟아야 진행되는 애니메이션도 그 시각까지 간다.

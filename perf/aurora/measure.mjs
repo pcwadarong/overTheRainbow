@@ -13,12 +13,13 @@
 //   2. 비용: 마우스 이동 구간을 Chrome trace로 떠서 스레드별 점유율 (1회)
 // 외부 네트워크(Firebase)는 전부 막는다. 편지 데이터가 버전마다 달라지면 비교가 깨지기 때문.
 
-import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { createServer } from 'node:http';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, extname, join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 import { chromium } from 'playwright-core';
+
+import { parseTarget, serveDist } from './shared.mjs';
 
 const CHROME =
   process.env.CHROME_PATH ??
@@ -32,6 +33,9 @@ const TRACE_MS = 5000;
 const POINTER_INTERVAL_MS = 8;
 // 60Hz 한 프레임 예산. 이걸 넘기면 60Hz 화면에서도 한 프레임 이상 밀린 것.
 const BUDGET_60 = 1000 / 60;
+// rAF 타임스탬프는 정상 프레임에서도 16.6~16.8ms 사이로 흔들린다. 이 흔들림을
+// 끊김으로 세지 않으려고 1ms 여유를 둔다. 그래서 실제 경계는 17.7ms, 34.3ms다.
+const JITTER_MS = 1;
 
 const args = process.argv.slice(2);
 const targets = [];
@@ -41,8 +45,7 @@ for (let i = 0; i < args.length; i++) {
   if (args[i] === '--runs') runs = Number(args[++i]);
   else if (args[i] === '--out') out = args[++i];
   else {
-    const [label, dir] = args[i].split('=');
-    targets.push({ label, dir: resolve(dir) });
+    targets.push(parseTarget(args[i]));
   }
 }
 if (!targets.length) {
@@ -51,42 +54,6 @@ if (!targets.length) {
   );
   process.exit(1);
 }
-
-const MIME = {
-  '.html': 'text/html',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.webp': 'image/webp',
-  '.otf': 'font/otf',
-  '.ico': 'image/x-icon',
-};
-
-const serve = (root) =>
-  new Promise((ok) => {
-    const server = createServer(async (req, res) => {
-      let file = join(
-        root,
-        decodeURIComponent(new URL(req.url, 'http://x').pathname),
-      );
-      try {
-        if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
-      } catch {
-        file = join(root, 'index.html');
-      }
-      try {
-        const body = await readFile(file);
-        res.writeHead(200, {
-          'content-type': MIME[extname(file)] ?? 'application/octet-stream',
-        });
-        res.end(body);
-      } catch {
-        res.writeHead(404).end();
-      }
-    });
-    server.listen(0, () => ok(server));
-  });
 
 const median = (xs) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -165,11 +132,12 @@ const smoothnessRun = async (browser, url) => {
       frameP99: round(quantile(sorted, 0.99)),
       frameMax: round(sorted.at(-1) ?? 0),
       over16Pct: round(
-        (iv.filter((x) => x > BUDGET_60 + 1).length / Math.max(1, iv.length)) *
+        (iv.filter((x) => x > BUDGET_60 + JITTER_MS).length /
+          Math.max(1, iv.length)) *
           100,
       ),
       over33Pct: round(
-        (iv.filter((x) => x > BUDGET_60 * 2 + 1).length /
+        (iv.filter((x) => x > BUDGET_60 * 2 + JITTER_MS).length /
           Math.max(1, iv.length)) *
           100,
       ),
@@ -195,16 +163,19 @@ const THREADS = {
 const costRun = async (browser, url) => {
   const { context, page, viewport } = await openPage(browser, url);
   const tracePath = join(tmpdir(), `aurora-trace-${Date.now()}.json`);
+  const traceStart = Date.now();
   await browser.startTracing(page, {
     path: tracePath,
     categories: ['toplevel', 'cc', 'benchmark'],
   });
   await moveLissajous(page, viewport, TRACE_MS);
   await browser.stopTracing();
+  const traceWallMs = Date.now() - traceStart;
   await context.close();
 
   const events = JSON.parse(await readFile(tracePath, 'utf8')).traceEvents;
-  await rm(tracePath);
+  if (process.env.KEEP_TRACE) console.log(`trace kept: ${tracePath}`);
+  else await rm(tracePath);
   const pname = {};
   const tname = {};
   for (const e of events) {
@@ -212,18 +183,18 @@ const costRun = async (browser, url) => {
     if (e.name === 'process_name') pname[e.pid] = e.args.name;
     if (e.name === 'thread_name') tname[`${e.pid}:${e.tid}`] = e.args.name;
   }
-  let lo = Infinity;
-  let hi = 0;
   const busy = {};
   const frameStates = {};
   for (const e of events) {
-    if (e.ts) {
-      lo = Math.min(lo, e.ts);
-      hi = Math.max(hi, e.ts);
-    }
     if (e.ph === 'X' && e.name === 'ThreadControllerImpl::RunTask') {
-      const key = `${pname[e.pid]}/${tname[`${e.pid}:${e.tid}`]}`;
-      busy[key] = (busy[key] ?? 0) + e.dur / 1000;
+      // 같은 이름의 렌더러 프로세스가 여럿이어도 합쳐지지 않게 pid까지 키에 넣는다.
+      const key = `${e.pid}:${e.tid}`;
+      busy[key] ??= {
+        process: pname[e.pid],
+        thread: tname[`${e.pid}:${e.tid}`],
+        ms: 0,
+      };
+      busy[key].ms += e.dur / 1000;
     }
     if (e.name === 'PipelineReporter' && e.ph === 'b') {
       const state =
@@ -232,18 +203,30 @@ const costRun = async (browser, url) => {
       frameStates[state] = (frameStates[state] ?? 0) + 1;
     }
   }
-  const spanMs = (hi - lo) / 1000;
+  // 점유율 분모는 trace 타임스탬프 구간이다. 최소~최대를 그대로 쓰면 동떨어진
+  // 타임스탬프 하나에 구간이 부풀어 모든 점유율이 쪼그라들어서, 양 끝 0.1%를 잘라낸다.
+  // 실제로 잰 시간(traceWallMs)은 trace 시작·종료 지연까지 들어가서 분모로 쓰지 않는다.
+  const stamps = events
+    .filter((e) => e.ts)
+    .map((e) => e.ts)
+    .sort((a, b) => a - b);
+  const spanMs =
+    (stamps[Math.floor(stamps.length * 0.999)] -
+      stamps[Math.floor(stamps.length * 0.001)]) /
+    1000;
   const threads = {};
   for (const [k, [p, t]] of Object.entries(THREADS)) {
     // 렌더러 프로세스가 여럿일 수 있어 가장 바쁜 쪽(=측정 페이지)을 고른다.
-    const vals = Object.entries(busy)
-      .filter(([key]) => key.startsWith(p) && key.endsWith(`/${t}`))
-      .map(([, v]) => v);
+    const vals = Object.values(busy)
+      .filter((b) => b.process === p && b.thread === t)
+      .map((b) => b.ms);
     threads[k] = round(((vals.length ? Math.max(...vals) : 0) / spanMs) * 100);
   }
   const total = Object.values(frameStates).reduce((a, b) => a + b, 0);
   const dropped = frameStates.STATE_DROPPED ?? 0;
   return {
+    traceWallMs,
+    traceSpanMs: round(spanMs),
     threadBusyPct: threads,
     frames: {
       total,
@@ -287,8 +270,7 @@ const result = {
 };
 
 for (const { label, dir } of targets) {
-  const server = await serve(dir);
-  const url = `http://localhost:${server.address().port}/`;
+  const { server, url } = await serveDist(dir);
   const samples = [];
   for (let r = 0; r < runs; r++) {
     const s = await smoothnessRun(browser, url);
@@ -321,7 +303,7 @@ console.log(
   `\n${result.conditions.browser}, viewport ${result.conditions.viewport}\n`,
 );
 console.log(
-  '| ver | idle fps | move fps | move p95 | move >16.7ms | move >33.3ms | main busy | GPU main | Viz | dropped |',
+  '| ver | idle fps | move fps | move p95 | move >17.7ms | move >34.3ms | main busy | GPU main | Viz | dropped |',
 );
 console.log('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
 for (const [label, v] of Object.entries(result.versions)) {
