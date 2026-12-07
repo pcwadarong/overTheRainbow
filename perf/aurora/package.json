@@ -1,0 +1,9 @@
+{
+  "name": "aurora-perf",
+  "private": true,
+  "type": "module",
+  "description": "오로라 배경 버전별 렌더링 비용 측정 (루트 앱과 별개 패키지)",
+  "dependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

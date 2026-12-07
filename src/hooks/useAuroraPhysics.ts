@@ -14,8 +14,8 @@ export interface AuroraPhysicsLayer {
 interface UseAuroraPhysicsParams {
   canvasRef: RefObject<HTMLElement | null>;
   layerWrapRefs: RefObject<Array<HTMLDivElement | null>>;
-  displacementRefs: RefObject<Array<SVGFEDisplacementMapElement | null>>;
-  turbulenceRefs: RefObject<Array<SVGFETurbulenceElement | null>>;
+  displacementRef: RefObject<SVGFEDisplacementMapElement | null>;
+  turbulenceRef: RefObject<SVGFETurbulenceElement | null>;
   layers: readonly AuroraPhysicsLayer[];
   isInteractionEnabled: boolean;
 }
@@ -83,8 +83,8 @@ const calculateCenterWeight = (x: number, y: number) => {
 export const useAuroraPhysics = ({
   canvasRef,
   layerWrapRefs,
-  displacementRefs,
-  turbulenceRefs,
+  displacementRef,
+  turbulenceRef,
   layers,
   isInteractionEnabled,
 }: UseAuroraPhysicsParams) => {
@@ -212,6 +212,8 @@ export const useAuroraPhysics = ({
       const dynamicStrength =
         globalProximity * hoverBoost * (1 + current.acceleration * 1.5);
 
+      // 필터는 레이어 묶음 전체에 1개만 걸려 있다. 마우스에 가장 가까운 레이어가 뒤틀림 강도를 정한다.
+      let nearestLayerProximity = 0;
       const layerWraps = layerWrapRefs.current;
       if (layerWraps) {
         layerWraps.forEach((element, index) => {
@@ -258,44 +260,51 @@ export const useAuroraPhysics = ({
           );
           const layerProximity = 1 - clamp(mouseToLayerDist / 1.5, 0, 1);
 
-          // 전역 강도에 레이어별 proximity 가중치를 더해 차등 뒤틀림을 만듭니다.
-          const perLayerScale = clamp(
-            AURORA_PHYSICS.baseDisplacementScale +
-              dynamicStrength * 62 +
-              layerProximity * 50 +
-              globalProximity * current.speed * 22 +
-              (1 - globalProximity) * current.speed * 10 +
-              current.acceleration * 12,
-            AURORA_PHYSICS.baseDisplacementScale,
-            AURORA_PHYSICS.maxDisplacementScale,
-          );
-
-          displacementRefs.current?.[index]?.setAttribute(
-            'scale',
-            perLayerScale.toFixed(2),
-          );
-
-          // 기존 <animate> 32초 드리프트를 JS로 재현하고, 마우스 속도·가속도로 추가 흔들림을 줍니다.
-          // SVG filter 스코프는 독립적이므로 각 레이어의 feTurbulence를 개별 갱신합니다.
-          // 32s 주기: 2π / 32000ms ≈ 0.0001963 rad/ms
-          const slowDrift = Math.sin(timestamp * 0.0001963) * 0.003;
-          const freqX = clamp(
-            0.009 + slowDrift + current.speed * 0.004 + current.acceleration * 0.001,
-            0.004,
-            0.022,
-          );
-          const freqY = clamp(
-            0.016 + Math.sin(timestamp * 0.0001963 + 0.5) * 0.0025
-              + current.speed * 0.006 + current.acceleration * 0.0015,
-            0.008,
-            0.030,
-          );
-          turbulenceRefs.current?.[index]?.setAttribute(
-            'baseFrequency',
-            `${freqX.toFixed(4)} ${freqY.toFixed(4)}`,
+          nearestLayerProximity = Math.max(
+            nearestLayerProximity,
+            layerProximity,
           );
         });
       }
+
+      const displacementScale = clamp(
+        AURORA_PHYSICS.baseDisplacementScale +
+          dynamicStrength * 62 +
+          nearestLayerProximity * 50 +
+          globalProximity * current.speed * 22 +
+          (1 - globalProximity) * current.speed * 10 +
+          current.acceleration * 12,
+        AURORA_PHYSICS.baseDisplacementScale,
+        AURORA_PHYSICS.maxDisplacementScale,
+      );
+      displacementRef.current?.setAttribute(
+        'scale',
+        displacementScale.toFixed(2),
+      );
+
+      // 32초 주기 드리프트에 마우스 속도·가속도로 추가 흔들림을 준다.
+      // 32s 주기: 2π / 32000ms ≈ 0.0001963 rad/ms
+      const slowDrift = Math.sin(timestamp * 0.0001963) * 0.003;
+      const freqX = clamp(
+        0.009 +
+          slowDrift +
+          current.speed * 0.004 +
+          current.acceleration * 0.001,
+        0.004,
+        0.022,
+      );
+      const freqY = clamp(
+        0.016 +
+          Math.sin(timestamp * 0.0001963 + 0.5) * 0.0025 +
+          current.speed * 0.006 +
+          current.acceleration * 0.0015,
+        0.008,
+        0.03,
+      );
+      turbulenceRef.current?.setAttribute(
+        'baseFrequency',
+        `${freqX.toFixed(4)} ${freqY.toFixed(4)}`,
+      );
 
       if (canvasRef.current) {
         const globalSkewX = current.x * 2.4 * baseGain;
@@ -332,9 +341,10 @@ export const useAuroraPhysics = ({
     };
   }, [
     canvasRef,
-    displacementRefs,
+    displacementRef,
     isTouchDevice,
     layerWrapRefs,
     layers,
+    turbulenceRef,
   ]);
 };

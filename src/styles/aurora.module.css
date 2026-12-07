@@ -13,6 +13,12 @@
   height: 0;
 }
 
+/* 오로라 필터를 한 번만 적용하는 레이어 묶음. filter 값은 SVG id를 쓰므로 인라인으로 전달됨 */
+.filterGroup {
+  position: absolute;
+  inset: 0;
+}
+
 /* 포인터 반응은 래퍼에 적용해, 내부 드리프트 애니메이션과 독립적으로 합성 */
 .layerWrap {
   position: absolute;
@@ -21,7 +27,6 @@
 }
 
 /* 개별 오로라 레이어. 색상/왜곡/밝기 등은 전부 CSS 변수로 주입 */
-/* filter는 레이어별 ID로 개별 적용하므로 인라인 style로 전달됨 */
 .layer {
   position: absolute;
   inset: -8%;
