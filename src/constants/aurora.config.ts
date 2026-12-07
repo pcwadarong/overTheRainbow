@@ -229,13 +229,12 @@ export const AURORA_LAYER_PRESETS: readonly AuroraLayerPreset[] = [
   },
 ];
 
-// 공통 물리 상수: Hook에서 관성/탄성/왜곡 강도를 계산할 때 사용합니다.
+// 공통 물리 상수: Hook에서 레이어 위치와 필터 값을 계산할 때 사용합니다.
 export const AURORA_PHYSICS = {
-  bendingStrength: 1.5,
-  damping: 0.88,
-  stiffness: 0.12,
-  hoverBoost: 1.8,
-  centerFalloffRadius: 0.9,
-  maxDisplacementScale: 100,
-  baseDisplacementScale: 14,
+  // 60Hz 한 프레임에 목표 위치와의 거리를 몇 % 좁힐지. 0.06이면 약 0.3초 뒤처져 따라온다.
+  stiffness: 0.06,
+  // 포인터가 화면 끝(정규화 좌표 ±1)에 있을 때 parallax 1인 레이어가 밀리는 거리(px).
+  pointerShiftPx: 60,
+  // feDisplacementMap scale. 이전 버전에서 마우스가 없을 때의 값(상한 100)과 같다.
+  displacementScale: 100,
 } as const;

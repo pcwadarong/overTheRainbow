@@ -153,7 +153,6 @@ const AuroraBackground = ({
   );
 
   useAuroraPhysics({
-    canvasRef,
     layerWrapRefs,
     displacementRef,
     turbulenceRef,
