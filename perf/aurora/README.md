@@ -46,7 +46,8 @@ node measure.mjs v1=/tmp/otr-perf/v1/dist v5=../../dist --runs 3 --out results/x
 - 비용은 마우스 이동 5초를 Chrome trace로 떠서 스레드별 점유율과 드롭 프레임 비율을 센다 (1회).
 - Firebase 요청은 전부 막는다. 편지가 0개인 화면이라 오로라 비용만 남는다.
 - 측정 중에는 창을 가리지 않는다. 가려진 창은 macOS가 렌더링을 줄인다.
-- dist는 `shared.mjs`의 정적 서버가 `127.0.0.1`에만 띄우고, dist 밖 경로 요청은 403으로 막는다.
+- dist는 `shared.mjs`의 정적 서버가 `127.0.0.1`에만 띄운다. 요청 경로를 실제 경로(`realpath`)로 바꿔 검사해서, `..`로 나가는 요청이나 dist 밖을 가리키는 심볼릭 링크는 403으로 막는다.
+- 없는 파일은 `index.html`이 아니라 404로 준다. 측정·스냅샷 중 dist에서 404가 나면 경고를 출력한다. 빌드에서 리소스가 빠지면 화면에서 조용히 사라지기만 해서, 비교 차이가 누락 때문인지 렌더링 방식 때문인지 구분하려는 것이다.
 - 스레드 점유율의 분모는 trace 타임스탬프 구간에서 양 끝 0.1%를 잘라낸 길이다(`traceSpanMs`, 보통 5.0초). `KEEP_TRACE=1`을 붙이면 trace 파일을 지우지 않고 경로를 출력한다.
 
 **`snapshot.mjs`: 같은 순간 스크린샷**
@@ -55,7 +56,7 @@ node measure.mjs v1=/tmp/otr-perf/v1/dist v5=../../dist --runs 3 --out results/x
 node snapshot.mjs v4=/tmp/otr-perf/v4/dist v5=../../dist --at 8,24
 ```
 
-시계(Playwright clock), CSS 애니메이션 currentTime, `Math.random` 시드를 고정한다. 시계는 1초 시각에 멈춘 채로 페이지를 열고 거기서 `--at`초만큼 프레임 단위로 돌린다. 그래서 `t8`은 "페이지를 연 뒤 8초"다. 같은 버전을 두 번 찍은 차이가 JPEG 잡음 수준(`meanDelta` 0.2~0.7)이라 버전끼리의 차이는 렌더링 방식 차이만 남는다.
+시계(Playwright clock), CSS 애니메이션 currentTime, `Math.random` 시드를 고정한다. 시계는 1초 시각에 멈춘 채로 페이지를 열고 거기서 `--at`초만큼 프레임 단위로 돌린다. 그래서 `t8`은 "페이지를 연 뒤 8초"다. 같은 버전을 두 번 찍은 차이는 `meanDelta` 0이다. 그래서 리소스 누락 경고가 없으면 버전끼리의 차이는 렌더링 방식 차이만 남는다.
 
 **`diff.mjs`: 스크린샷 색 차이**
 
@@ -79,7 +80,7 @@ node diff.mjs screenshots/v4-t8.jpg screenshots/v5-t8.jpg
 ## 결과
 
 - `results/2026-12-07-v1-v5.json`: v1~v5 비교 (runs 3). 결과 키 `over16Pct`·`over33Pct`는 실제로 17.7ms·34.3ms 초과 비율이다. `cost.threadBusyPct`는 집계 버그 두 개를 고치기 전에 잰 값이다. 같은 이름의 렌더러 프로세스를 합산해서 `rendererMain`·`rendererCompositor`가 부풀 수 있었고, 분모를 trace 타임스탬프 최소~최대로 잡아서 동떨어진 값이 섞이면 모든 점유율이 쪼그라들 수 있었다. 부드러움 지표와 `mainBusyPct`(CDP)는 이 버그와 상관없다
-- `results/2026-12-07-quickfix-candidates.json`: v5를 고르기 전에 잰 후보들 (runs 2). 후보 정의는 아래
+- `results/2026-12-07-quickfix-candidates.json`: v5를 고르기 전에 잰 후보들 (runs 2). 후보 정의는 아래. 부드러움 지표와 `mainBusyPct`는 유효하고, `cost.threadBusyPct`는 위 v1~v5 결과와 같은 이유로 집계 버그를 고치기 전에 잰 값이다
 
 | 후보 | v4에서 바꾼 것 |
 | --- | --- |

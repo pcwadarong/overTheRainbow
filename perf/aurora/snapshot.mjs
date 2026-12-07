@@ -12,7 +12,7 @@ import { resolve } from 'node:path';
 
 import { chromium } from 'playwright-core';
 
-import { parseTarget, serveDist } from './shared.mjs';
+import { parseTarget, serveDist, watchMissing } from './shared.mjs';
 
 const CHROME =
   process.env.CHROME_PATH ??
@@ -55,6 +55,7 @@ for (const { label, dir } of targets) {
     );
     await context.addInitScript(SEEDED_RANDOM);
     const page = await context.newPage();
+    const missing = watchMissing(page, url);
     // install 한 시계는 실제 시간으로 흐르기 때문에 pauseAt(0)은 그사이 1ms만 흘러도
     // "과거로 갈 수 없음"으로 실패한다. 넉넉히 앞선 시각에서 멈춘 채로 페이지를 연다.
     await page.clock.install({ time: 0 });
@@ -73,6 +74,11 @@ for (const { label, dir } of targets) {
     const path = resolve(`screenshots/${label}-t${sec}.jpg`);
     await page.screenshot({ path, type: 'jpeg', quality: 85 });
     console.log(path);
+    if (missing.length) {
+      console.warn(
+        `[${label}] 불러오지 못한 리소스가 있어요:\n  ${missing.join('\n  ')}`,
+      );
+    }
     await context.close();
   }
   server.close();

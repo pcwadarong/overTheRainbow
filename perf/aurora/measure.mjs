@@ -19,7 +19,7 @@ import { dirname, join, resolve } from 'node:path';
 
 import { chromium } from 'playwright-core';
 
-import { parseTarget, serveDist } from './shared.mjs';
+import { parseTarget, serveDist, watchMissing } from './shared.mjs';
 
 const CHROME =
   process.env.CHROME_PATH ??
@@ -87,6 +87,7 @@ const openPage = async (browser, url) => {
     route.request().url().startsWith(url) ? route.continue() : route.abort(),
   );
   const page = await context.newPage();
+  const missing = watchMissing(page, url);
   await page.goto(url, { waitUntil: 'load' });
   // rAF 루프는 페이지당 한 번만 건다. 구간마다 배열만 비운다.
   await page.evaluate(() => {
@@ -98,6 +99,11 @@ const openPage = async (browser, url) => {
     requestAnimationFrame(tick);
   });
   await page.waitForTimeout(WARMUP_MS);
+  if (missing.length) {
+    console.warn(
+      `불러오지 못한 리소스가 있어요 (${url}):\n  ${missing.join('\n  ')}`,
+    );
+  }
   const viewport = await page.evaluate(() => ({
     width: innerWidth,
     height: innerHeight,
@@ -183,18 +189,34 @@ const costRun = async (browser, url) => {
     if (e.name === 'process_name') pname[e.pid] = e.args.name;
     if (e.name === 'thread_name') tname[`${e.pid}:${e.tid}`] = e.args.name;
   }
+  // 점유율 구간은 trace 타임스탬프에서 양 끝 0.1%를 잘라낸 범위다. 최소~최대를 그대로
+  // 쓰면 동떨어진 타임스탬프 하나에 구간이 부풀어 모든 점유율이 쪼그라든다. 실제로 잰
+  // 시간(traceWallMs)은 trace 시작·종료 지연까지 들어가서 쓰지 않는다.
+  // 분자도 같은 구간에 맞춰, 각 태스크에서 구간과 겹치는 시간만 센다.
+  const stamps = events
+    .filter((e) => e.ts)
+    .map((e) => e.ts)
+    .sort((a, b) => a - b);
+  const windowStart = stamps[Math.floor(stamps.length * 0.001)];
+  const windowEnd = stamps[Math.floor(stamps.length * 0.999)];
+  const spanMs = (windowEnd - windowStart) / 1000;
+
   const busy = {};
   const frameStates = {};
   for (const e of events) {
     if (e.ph === 'X' && e.name === 'ThreadControllerImpl::RunTask') {
-      // 같은 이름의 렌더러 프로세스가 여럿이어도 합쳐지지 않게 pid까지 키에 넣는다.
-      const key = `${e.pid}:${e.tid}`;
-      busy[key] ??= {
-        process: pname[e.pid],
-        thread: tname[`${e.pid}:${e.tid}`],
-        ms: 0,
-      };
-      busy[key].ms += e.dur / 1000;
+      const overlapUs =
+        Math.min(e.ts + e.dur, windowEnd) - Math.max(e.ts, windowStart);
+      if (overlapUs > 0) {
+        // 같은 이름의 렌더러 프로세스가 여럿이어도 합쳐지지 않게 pid까지 키에 넣는다.
+        const key = `${e.pid}:${e.tid}`;
+        busy[key] ??= {
+          process: pname[e.pid],
+          thread: tname[`${e.pid}:${e.tid}`],
+          ms: 0,
+        };
+        busy[key].ms += overlapUs / 1000;
+      }
     }
     if (e.name === 'PipelineReporter' && e.ph === 'b') {
       const state =
@@ -203,17 +225,6 @@ const costRun = async (browser, url) => {
       frameStates[state] = (frameStates[state] ?? 0) + 1;
     }
   }
-  // 점유율 분모는 trace 타임스탬프 구간이다. 최소~최대를 그대로 쓰면 동떨어진
-  // 타임스탬프 하나에 구간이 부풀어 모든 점유율이 쪼그라들어서, 양 끝 0.1%를 잘라낸다.
-  // 실제로 잰 시간(traceWallMs)은 trace 시작·종료 지연까지 들어가서 분모로 쓰지 않는다.
-  const stamps = events
-    .filter((e) => e.ts)
-    .map((e) => e.ts)
-    .sort((a, b) => a - b);
-  const spanMs =
-    (stamps[Math.floor(stamps.length * 0.999)] -
-      stamps[Math.floor(stamps.length * 0.001)]) /
-    1000;
   const threads = {};
   for (const [k, [p, t]] of Object.entries(THREADS)) {
     // 렌더러 프로세스가 여럿일 수 있어 가장 바쁜 쪽(=측정 페이지)을 고른다.
