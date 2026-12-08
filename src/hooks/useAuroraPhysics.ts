@@ -68,6 +68,8 @@ export const useAuroraPhysics = ({
     const lastTarget = { x: 0, y: 0 };
     const pointerPx = { x: -9999, y: -9999 };
     const warpPx = { x: -9999, y: -9999 };
+    // 처음 들어올 때와 창을 벗어났다 돌아올 때는 마스크를 보간 없이 커서로 바로 옮긴다.
+    let snapWarp = true;
     let warp = 0;
     let appliedWarp = -1;
     let prevFrameTime = performance.now();
@@ -81,10 +83,11 @@ export const useAuroraPhysics = ({
       target.y = y;
       pointerPx.x = event.clientX;
       pointerPx.y = event.clientY;
-      // 화면 밖에서 처음 들어오면 마스크가 화면을 가로질러 날아오지 않게 바로 옮긴다.
-      if (warpPx.x < -9000) {
+      // 이전 위치에서 보간하면 마스크가 화면을 가로질러 날아온다.
+      if (snapWarp) {
         warpPx.x = pointerPx.x;
         warpPx.y = pointerPx.y;
+        snapWarp = false;
       }
     };
 
@@ -95,6 +98,9 @@ export const useAuroraPhysics = ({
       // 가운데로 되돌린 것을 "빠른 이동"으로 세지 않게 같이 맞춘다.
       lastTarget.x = 0;
       lastTarget.y = 0;
+      // 위치는 지금 바꾸지 않는다. 모달이 열린 동안 프레임마다 불리므로 여기서 옮기면
+      // 사라지는 중인 마스크가 엉뚱한 곳으로 튄다. 다음 이동에서 커서로 바로 옮긴다.
+      snapWarp = true;
     };
 
     // 필터 질감은 마우스와 상관없이 고정한다. 마우스가 없을 때(이전 버전에서 늘 그렇던

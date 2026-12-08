@@ -223,4 +223,9 @@
   .motionPulse {
     animation: none !important;
   }
+
+  /* 훅이 인라인으로 visibility를 켜도 이길 수 있게 display로 끈다 */
+  .warpGroup {
+    display: none !important;
+  }
 }
