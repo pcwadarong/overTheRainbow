@@ -1,7 +1,8 @@
 // 마우스를 올렸을 때 레이어가 얼마나 움직이고, 멈춘 뒤 돌아오는지 숫자로 본다.
 //
 // 사용법 (perf/aurora 에서):
-//   node hover.mjs v5=/tmp/otr-perf/v5/dist v51=../../dist [--layer 1]
+//   node hover.mjs v5=/tmp/otr-perf/v5/dist v51=/tmp/otr-perf/v51/dist --layer 1
+//   (--layer 는 생략 가능, 기본 1)
 //
 // 마우스 시나리오 (1440x900, 정규화 좌표 -1..1):
 //   hold   (0.3, 0.2)로 천천히 옮기고 2.5초 둠
@@ -89,6 +90,9 @@ const summarize = (samples) => {
   return Object.fromEntries(
     phases.map((p) => {
       const s = samples.filter((x) => x.phase === p);
+      // 레이어를 못 찾으면(리소스 누락, 마크업 변경) 표본이 비어서 범위를 낼 수 없다.
+      if (!s.length)
+        return [p, { frames: 0, error: '측정 불가: 레이어 표본 없음' }];
       const last = s.at(-1);
       return [
         p,
@@ -151,12 +155,13 @@ for (const { label, dir } of targets) {
   await phase('stop4');
   await page.waitForTimeout(3000);
 
-  out[label] = summarize(await page.evaluate(() => window.__samples));
+  // 집계보다 먼저 출력한다. 리소스가 빠지면 표본이 비어서 집계 결과가 의미 없다.
   if (missing.length) {
     console.warn(
       `[${label}] 불러오지 못한 리소스가 있어요:\n  ${missing.join('\n  ')}`,
     );
   }
+  out[label] = summarize(await page.evaluate(() => window.__samples));
   await context.close();
   server.close();
 }

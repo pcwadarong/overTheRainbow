@@ -22,14 +22,14 @@ npm install
 과거 버전은 커밋 시점 소스를 그대로 꺼내 빌드한다.
 
 ```sh
-for pair in v1:9583030 v2:51c758e v3:f1a42c0 v4:661e357; do
+for pair in v1:9583030 v2:51c758e v3:f1a42c0 v4:661e357 v5:691c349 v51:6ef2646; do
   n=${pair%%:*}; s=${pair##*:}; d=/tmp/otr-perf/$n
   mkdir -p $d && git archive $s | tar -x -C $d
   (cd $d && yarn install && yarn vite build)
 done
 ```
 
-지금 체크아웃(v5 이후)도 빌드해 둔다. 빌드하지 않으면 `../../dist`가 없어서 404 페이지를 재게 된다.
+지금 체크아웃도 빌드해 둔다. 예시의 `now`가 이 빌드다. 빌드하지 않으면 `../../dist`가 없어서 404 페이지를 재게 된다.
 
 ```sh
 (cd ../.. && yarn install && yarn build)
@@ -40,7 +40,7 @@ done
 **`measure.mjs`: 부드러움과 비용**
 
 ```sh
-node measure.mjs v1=/tmp/otr-perf/v1/dist v5=../../dist --runs 3 --out results/xxx.json
+node measure.mjs v1=/tmp/otr-perf/v1/dist now=../../dist --runs 3 --out results/xxx.json
 ```
 
 - 실제 Chrome 창(1728x1117)을 띄워 잰다. 헤드리스는 화면 vsync를 기다리지 않아서 GPU가 밀려도 rAF가 60fps로 찍힌다. SVG 필터 비용이 숫자에 안 드러난다.
@@ -55,7 +55,7 @@ node measure.mjs v1=/tmp/otr-perf/v1/dist v5=../../dist --runs 3 --out results/x
 **`snapshot.mjs`: 같은 순간 스크린샷**
 
 ```sh
-node snapshot.mjs v4=/tmp/otr-perf/v4/dist v5=../../dist --at 8,24
+node snapshot.mjs v4=/tmp/otr-perf/v4/dist now=../../dist --at 8,24
 ```
 
 시계(Playwright clock), CSS 애니메이션 currentTime, `Math.random` 시드를 고정한다. 시계는 1초 시각에 멈춘 채로 페이지를 열고 거기서 `--at`초만큼 프레임 단위로 돌린다. 그래서 `t8`은 "페이지를 연 뒤 8초"다. 같은 버전을 두 번 찍은 차이는 `meanDelta` 0이다. 그래서 리소스 누락 경고가 없으면 버전끼리의 차이는 렌더링 방식 차이만 남는다.
@@ -63,7 +63,7 @@ node snapshot.mjs v4=/tmp/otr-perf/v4/dist v5=../../dist --at 8,24
 **`hover.mjs`: 마우스 반응 크기와 복귀**
 
 ```sh
-node hover.mjs v5=/tmp/otr-perf/v5/dist v51=../../dist [--layer 1]
+node hover.mjs v5=/tmp/otr-perf/v5/dist v51=/tmp/otr-perf/v51/dist --layer 1
 ```
 
 마우스를 (0.3, 0.2)에 올려두기 2.5초(`hold`), 좌우로 빠르게 12번 흔들기(`shake`), 멈추고 1초(`stop1`), 1~4초(`stop4`) 동안 프레임마다 레이어 하나의 인라인 transform, 캔버스의 `--aurora-global-skew-*`, displacement `scale`, `baseFrequency`를 기록해 구간별 범위를 낸다. 실제 시간으로 돌리므로 같은 버전도 실행마다 숫자가 조금 다르다.
