@@ -1,0 +1,127 @@
+{
+  "layerIndex": 1,
+  "v5": {
+    "hold": {
+      "frames": 170,
+      "tx": "-44.3..47.4",
+      "ty": "-23.2..42.5",
+      "absRotMax": 19.5,
+      "absSkewMax": 4.4,
+      "scale": "36.4..100",
+      "freqX": "0.011..0.0141",
+      "last": {
+        "tx": 47.4,
+        "rot": -19.4,
+        "skew": 4.3,
+        "scale": 100
+      }
+    },
+    "shake": {
+      "frames": 38,
+      "tx": "46.7..143.2",
+      "ty": "1.1..34.3",
+      "absRotMax": 92.3,
+      "absSkewMax": 15.3,
+      "scale": "100..100",
+      "freqX": "0.0138..0.0195",
+      "last": {
+        "tx": 133.3,
+        "rot": -84.2,
+        "skew": 13.6,
+        "scale": 100
+      }
+    },
+    "stop1": {
+      "frames": 60,
+      "tx": "76.5..128.8",
+      "ty": "5.3..21.4",
+      "absRotMax": 80.5,
+      "absSkewMax": 13,
+      "scale": "100..100",
+      "freqX": "0.0165..0.0184",
+      "last": {
+        "tx": 76.5,
+        "rot": -57,
+        "skew": 8.7,
+        "scale": 100
+      }
+    },
+    "stop4": {
+      "frames": 180,
+      "tx": "19..75.8",
+      "ty": "13.1..63.4",
+      "absRotMax": 57,
+      "absSkewMax": 8.7,
+      "scale": "100..100",
+      "freqX": "0.0166..0.0168",
+      "last": {
+        "tx": 61,
+        "rot": -40.9,
+        "skew": 8.7,
+        "scale": 100
+      }
+    }
+  },
+  "v51": {
+    "hold": {
+      "frames": 170,
+      "tx": "-54.8..36.8",
+      "ty": "-10.8..36.1",
+      "absRotMax": 9.3,
+      "absSkewMax": 0,
+      "scale": "100..100",
+      "freqX": "0.0099..0.0113",
+      "last": {
+        "tx": 36.8,
+        "rot": -1.1,
+        "skew": 0,
+        "scale": 100
+      }
+    },
+    "shake": {
+      "frames": 38,
+      "tx": "37.1..52.1",
+      "ty": "-22.1..-4.7",
+      "absRotMax": 6.8,
+      "absSkewMax": 0,
+      "scale": "100..100",
+      "freqX": "0.0113..0.0115",
+      "last": {
+        "tx": 52.1,
+        "rot": -6.8,
+        "skew": 0,
+        "scale": 100
+      }
+    },
+    "stop1": {
+      "frames": 60,
+      "tx": "30.2..52.3",
+      "ty": "-23.5..-6.2",
+      "absRotMax": 9.3,
+      "absSkewMax": 0,
+      "scale": "100..100",
+      "freqX": "0.0115..0.0118",
+      "last": {
+        "tx": 30.2,
+        "rot": -8.6,
+        "skew": 0,
+        "scale": 100
+      }
+    },
+    "stop4": {
+      "frames": 180,
+      "tx": "-27.8..29.4",
+      "ty": "-13.8..36.2",
+      "absRotMax": 9.3,
+      "absSkewMax": 0,
+      "scale": "100..100",
+      "freqX": "0.0118..0.012",
+      "last": {
+        "tx": 13.7,
+        "rot": 7.6,
+        "skew": 0,
+        "scale": 100
+      }
+    }
+  }
+}
