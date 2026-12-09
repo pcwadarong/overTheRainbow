@@ -53,7 +53,10 @@ export const useAuroraPhysics = ({
   }, [isInteractionEnabled]);
 
   useEffect(() => {
-    if (isTouchDevice) return;
+    // useIsTouchDevice는 첫 렌더에서 false를 준다. 그 값만 믿으면 터치 기기에서도 이
+    // effect가 한 번 돌아 아래 scale(100)을 써버리고, 터치로 판별된 뒤에는 되돌리지
+    // 않아 JSX 값(18)이 사라진다. 그래서 여기서 직접 한 번 더 확인한다.
+    if (isTouchDevice || window.matchMedia('(pointer: coarse)').matches) return;
 
     // target: 마지막 포인터 위치 (-1..1). current: 레이어가 실제로 따라가는 위치.
     const target = { x: 0, y: 0 };
