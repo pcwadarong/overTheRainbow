@@ -17,14 +17,14 @@ npm install
 | v4 | `661e357` | 2026-03-27 | PR #1, 레이어마다 다른 SVG 필터 8개 + 매 프레임 갱신 |
 | v5 | `691c349` | 2026-12-07 | PR #4, SVG 필터 1개를 레이어 묶음에 한 번만 적용 |
 | v5.1 | `6ef2646` | 2026-12-07 | 마우스 반응을 위치 패럴랙스 하나로 정리 (회전·기울기·노이즈 확대 제거) |
-| v5.2 | `bebe7a4` | 2026-12-07 | v5.1 + 커서 주변 560px 창에만 강한 뒤틀림 |
+| v5.2 | `bebe7a4` | 2026-12-07 | 실험, 되돌림. v5.1 + 커서 주변 560px 창에만 강한 뒤틀림. 커서 주변이 우글우글해 보여서 PR #5에서 뺐다 |
 
 과거 버전은 커밋 시점 소스를 그대로 꺼내 빌드한다.
 
 ```sh
 for pair in v1:9583030 v2:51c758e v3:f1a42c0 v4:661e357 v5:691c349 v51:6ef2646; do
   n=${pair%%:*}; s=${pair##*:}; d=/tmp/otr-perf/$n
-  mkdir -p $d && git archive $s | tar -x -C $d
+  mkdir -p $d && git -C ../.. archive $s | tar -x -C $d
   (cd $d && yarn install && yarn vite build)
 done
 ```
